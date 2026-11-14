@@ -15,7 +15,8 @@ public enum CustomerAnimationState
     LookAround = 3,
     CrouchPick = 4,
     TakeItem = 5,
-    ArrestedWalk = 6
+    ArrestedWalk = 6,
+    Surprised = 7
 }
 
 /// <summary>
@@ -157,6 +158,16 @@ public class Customer : MonoBehaviour
 
     [SerializeField]
     private float escapeDistance = 8.0f;
+
+    [Header("警備員に気づいた時のびっくり")]
+    [SerializeField]
+    private string surprisedStateName = "Base Layer.Surprised";
+
+    [Tooltip("Animator設定に問題がある場合の停止防止用。モーションより長く設定")]
+    [SerializeField, Min(1f)]
+    private float maxSurprisedTime = 10f;
+
+    private bool isSurprised;
 
     [Tooltip("警備員が近づいたら、現在のコーナーから逃げる距離")]
     [SerializeField]
@@ -416,7 +427,7 @@ public class Customer : MonoBehaviour
         rb.constraints =
             RigidbodyConstraints.FreezeRotation;
     }
-  
+
 
     // ========================================
     // Update
@@ -488,6 +499,25 @@ public class Customer : MonoBehaviour
         }
 
 
+        // ポーズ中は距離判定も進めない。
+        if (Time.timeScale <= 0f)
+        {
+            return;
+        }
+
+        // 商品を取っている最中にも警備員を検知する。
+        if (!isSurprised)
+        {
+            CheckPoliceDistance();
+        }
+
+        if (isSurprised)
+        {
+            StopAgent();
+            UpdateAnimation();
+            return;
+        }
+
         // ========================================
         // 見回し中
         // ========================================
@@ -521,17 +551,6 @@ public class Customer : MonoBehaviour
         // ========================================
 
         ResumeAgent();
-
-
-        // ========================================
-        // 泥棒は警備員との距離を確認
-        // ========================================
-
-        if (isThief &&
-            !hasEscaped)
-        {
-            CheckPoliceDistance();
-        }
 
 
         // ========================================
@@ -780,6 +799,12 @@ public class Customer : MonoBehaviour
         }
 
 
+        if (isSurprised)
+        {
+            animator.SetFloat("Speed", 0f);
+            return;
+        }
+
         // ========================================
         // 商品を取る動作
         // ========================================
@@ -822,7 +847,9 @@ public class Customer : MonoBehaviour
         );
 
         SetAnimation(
-            CustomerAnimationState.Walk
+            hasEscaped
+                ? CustomerAnimationState.FastWalk
+                : CustomerAnimationState.Walk
         );
     }
 
@@ -1994,6 +2021,12 @@ public class Customer : MonoBehaviour
     private void OnDisable()
     {
         ReleaseActionPointReservation();
+        if (isSurprised)
+        {
+            StopAllCoroutines();
+            isSurprised = false;
+            SetAnimation(CustomerAnimationState.Walk);
+        }
     }
 
 
@@ -2029,24 +2062,106 @@ public class Customer : MonoBehaviour
 
     private void CheckPoliceDistance()
     {
-        if (police == null)
+        if (!isThief || IsCaught || hasEscaped || isSurprised || police == null)
         {
             return;
         }
 
+        // 今のコードでは独立した犯罪フラグがないため、
+        // 泥棒が商品を取る2種類の行動を犯罪行為として判定する。
+        bool isCommittingCrime =
+     (isWaiting || isLookingAround) &&
+     (currentAnimationState == CustomerAnimationState.TakeItem ||
+      currentAnimationState == CustomerAnimationState.CrouchPick ||
+      currentAnimationState == CustomerAnimationState.LookAround);
 
-        float distance =
-            Vector3.Distance(
-                transform.position,
-                police.position
-            );
-
-
-        if (distance <=
-            escapeDistance)
+        if (!isCommittingCrime)
         {
-            EscapeFromPolice();
+            return;
         }
+
+        Vector3 offset = police.position - transform.position;
+        offset.y = 0f;
+        float distance = Mathf.Max(0f, escapeDistance);
+        if (offset.sqrMagnitude > distance * distance)
+        {
+            return;
+        }
+
+        // 商品を取るコルーチンがWalkへ戻してしまうのを防ぐ。
+        StopAllCoroutines();
+        isSurprised = true;
+        isWaiting = false;
+        isLookingAround = false;
+        isSuspiciousFastWalking = false;
+        hasMoveDestination = false;
+        StopAgent();
+        if (agent != null && agent.isOnNavMesh)
+        {
+            agent.ResetPath();
+        }
+        ReleaseActionPointReservation();
+        StartCoroutine(SurpriseThenEscape());
+    }
+
+    private IEnumerator SurpriseThenEscape()
+    {
+        SetAnimation(CustomerAnimationState.Surprised);
+
+        bool animationFinished = false;
+        int stateHash = Animator.StringToHash(surprisedStateName);
+        if (animator != null && animator.isActiveAndEnabled &&
+            animator.runtimeAnimatorController != null && animator.HasState(0, stateHash))
+        {
+            animator.SetFloat("Speed", 0f);
+            animator.CrossFadeInFixedTime(stateHash, 0.1f, 0, 0f);
+
+            float elapsed = 0f;
+            bool entered = false;
+            while (!IsCaught && elapsed < Mathf.Max(1f, maxSurprisedTime))
+            {
+                // ワード表の表示中は完了判定も保留する。
+                yield return null;
+                if (Time.timeScale <= 0f)
+                {
+                    continue;
+                }
+                if (animator == null || !animator.isActiveAndEnabled)
+                {
+                    break;
+                }
+                elapsed += Time.deltaTime;
+                AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
+                if (!animator.IsInTransition(0) && info.fullPathHash == stateHash)
+                {
+                    entered = true;
+                    if (info.normalizedTime >= 1f)
+                    {
+                        animationFinished = true;
+                        break;
+                    }
+                }
+                else if (entered || elapsed >= 1f)
+                {
+                    // 入った後の割り込み、またはステートへ入れない設定を検出。
+                    break;
+                }
+            }
+        }
+
+        if (IsCaught)
+        {
+            yield break;
+        }
+        if (!animationFinished)
+        {
+            Debug.LogWarning(
+                $"{name}: びっくりを最後まで再生できませんでした。" +
+                "Surprisedの名前・Motion・遷移・Max Surprised Timeを確認してください。", this);
+        }
+
+        isSurprised = false;
+        EscapeFromPolice();
     }
 
 
@@ -2056,7 +2171,7 @@ public class Customer : MonoBehaviour
 
     private void EscapeFromPolice()
     {
-        if (hasEscaped)
+        if (hasEscaped || IsCaught)
         {
             return;
         }
@@ -2088,6 +2203,13 @@ public class Customer : MonoBehaviour
 
         if (escapeCorner == null)
         {
+            // コーナーが1つしかなくても停止し続けない。
+            escapeCorner = currentCorner;
+        }
+        if (escapeCorner == null)
+        {
+            Debug.LogWarning($"{name}: 逃走先コーナーを設定してください。", this);
+            ResumeAgent();
             return;
         }
 
@@ -2097,9 +2219,19 @@ public class Customer : MonoBehaviour
 
 
         SetAnimation(
-            CustomerAnimationState.Idle
+            CustomerAnimationState.FastWalk
         );
 
+
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", 1f);
+            int fleeHash = Animator.StringToHash("Base Layer.WalkOffender");
+            if (animator.HasState(0, fleeHash))
+            {
+                animator.CrossFadeInFixedTime(fleeHash, 0.1f, 0, 0f);
+            }
+        }
 
         SetDestinationAroundCorner(
             currentCorner,
@@ -2331,6 +2463,7 @@ public class Customer : MonoBehaviour
                 true;
 
             ReleaseActionPointReservation();
+            isSurprised = false;
 
 
             isWaiting =
