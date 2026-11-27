@@ -208,7 +208,7 @@ public class VoiceRecognizer : MonoBehaviour
             if (BottonText != null)
             {
                 BottonText.text =
-                    "マイクに話しかけてください";
+                    "スペースを押したままマイクに話しかけてください";
             }
 
             Debug.Log(
@@ -230,7 +230,7 @@ public class VoiceRecognizer : MonoBehaviour
             if (BottonText != null)
             {
                 BottonText.text =
-                    "ボタンを押してください";
+                    "スペースを押してください";
             }
 
             Debug.Log(

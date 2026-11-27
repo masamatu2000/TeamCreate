@@ -16,7 +16,8 @@ public enum CustomerAnimationState
     CrouchPick = 4,
     TakeItem = 5,
     ArrestedWalk = 6,
-    Surprised = 7
+    Surprised = 7,
+    Dance = 8
 }
 
 /// <summary>
@@ -211,6 +212,20 @@ public class Customer : MonoBehaviour
 
     [SerializeField]
     private float maxCornerActionTime = 10.0f;
+
+    [Header("買い物中のランダムダンス")]
+
+    [Tooltip("コーナー到着時に踊る確率。0.1で10%、1で毎回")]
+    [SerializeField, Range(0f, 1f)]
+    private float danceChance = 0.1f;
+
+    [Tooltip("AnimatorのBase Layer直下にDanceステートを配置してください")]
+    [SerializeField]
+    private string danceStateName = "Base Layer.Dance";
+
+    [Tooltip("設定ミスによる停止防止。ダンス1回の長さより長くしてください")]
+    [SerializeField, Min(1f)]
+    private float maxDanceTime = 30f;
 
     [Header("移動停止からの復旧")]
 
@@ -986,6 +1001,26 @@ public class Customer : MonoBehaviour
             }
         }
 
+        // 一般客・泥棒の両方が、同じ確率でダンスを選ぶ。
+        // 犯罪判定にDanceは含めないので、踊っているだけでは逃げない。
+        if (Random.value < danceChance)
+        {
+            int danceHash = Animator.StringToHash(danceStateName);
+            if (animator != null && animator.isActiveAndEnabled &&
+                animator.runtimeAnimatorController != null &&
+                animator.HasState(0, danceHash))
+            {
+                actionState = CustomerAnimationState.Dance;
+                playIdleFirst = true;
+                SetAnimation(CustomerAnimationState.Idle);
+            }
+            else
+            {
+                Debug.LogWarning(
+                    $"{name}: {danceStateName}が見つからないため通常の買い物を続けます。", this);
+            }
+        }
+
         StartCoroutine(
             PlayCornerAction(
                 actionState,
@@ -1025,6 +1060,12 @@ public class Customer : MonoBehaviour
                 ? animator.GetCurrentAnimatorStateInfo(0).fullPathHash
                 : 0;
 
+        bool isDanceAction = actionState == CustomerAnimationState.Dance;
+        int expectedDanceHash = Animator.StringToHash(danceStateName);
+        float actionTimeLimit = isDanceAction
+            ? Mathf.Max(1f, maxDanceTime)
+            : maxCornerActionTime;
+
         SetAnimation(actionState);
 
         bool actionStarted =
@@ -1044,8 +1085,12 @@ public class Customer : MonoBehaviour
             AnimatorStateInfo stateInfo =
                 animator.GetCurrentAnimatorStateInfo(0);
 
-            if (!animator.IsInTransition(0) &&
-                stateInfo.fullPathHash != idleStateHash)
+            // ダンスの場合は、別のステートへの遷移を開始成功と誤認しない。
+            bool isExpectedAction = isDanceAction
+                ? stateInfo.fullPathHash == expectedDanceHash
+                : stateInfo.fullPathHash != idleStateHash;
+
+            if (!animator.IsInTransition(0) && isExpectedAction)
             {
                 actionStarted =
                     true;
@@ -1065,11 +1110,12 @@ public class Customer : MonoBehaviour
         elapsedTime =
             0.0f;
 
+        bool actionCompleted = false;
         if (actionStarted)
         {
             // 選択したモーションが1周終わるまで待つ。
             while (animator != null &&
-                   elapsedTime < maxCornerActionTime)
+                   elapsedTime < actionTimeLimit)
             {
                 AnimatorStateInfo stateInfo =
                     animator.GetCurrentAnimatorStateInfo(0);
@@ -1081,6 +1127,7 @@ public class Customer : MonoBehaviour
 
                 if (animationFinished)
                 {
+                    actionCompleted = true;
                     break;
                 }
 
@@ -1103,7 +1150,14 @@ public class Customer : MonoBehaviour
             yield break;
         }
 
-        // Pickの姿勢のまま移動しないように、
+        if (isDanceAction && !actionCompleted)
+        {
+            Debug.LogWarning(
+                $"{name}: ダンスを最後まで再生できませんでした。" +
+                "DanceのMotion・遷移条件・Max Dance Timeを確認してください。", this);
+        }
+
+        // PickやDanceの姿勢のまま移動しないように、
         // 先にAnimatorをWalkへ切り替える。
         SetAnimation(
             CustomerAnimationState.Walk
@@ -2021,10 +2075,12 @@ public class Customer : MonoBehaviour
     private void OnDisable()
     {
         ReleaseActionPointReservation();
-        if (isSurprised)
+        if (isSurprised || currentAnimationState == CustomerAnimationState.Dance)
         {
             StopAllCoroutines();
             isSurprised = false;
+            isWaiting = false;
+            isLookingAround = false;
             SetAnimation(CustomerAnimationState.Walk);
         }
     }
