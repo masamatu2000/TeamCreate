@@ -8031,7 +8031,7 @@ PrefabInstance:
       objectReference: {fileID: 1304987710}
     - target: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: danceChance
-      value: 0.3
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: drinkCorner
@@ -19592,7 +19592,7 @@ PrefabInstance:
       objectReference: {fileID: 1304987710}
     - target: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: danceChance
-      value: 0.3
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: drinkCorner
@@ -31909,7 +31909,7 @@ PrefabInstance:
       objectReference: {fileID: 1304987710}
     - target: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: danceChance
-      value: 0.3
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: drinkCorner
@@ -52542,7 +52542,7 @@ PrefabInstance:
       objectReference: {fileID: 1304987710}
     - target: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: danceChance
-      value: 0.3
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: drinkCorner
@@ -60804,15 +60804,15 @@ RectTransform:
   m_GameObject: {fileID: 1154593670}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 8.0105, y: 4.6465, z: 1}
+  m_LocalScale: {x: 21.444294, y: 9.862661, z: 2.1226}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 150186088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: -2042, y: -868}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1154593672
 MonoBehaviour:
@@ -115550,7 +115550,7 @@ PrefabInstance:
       objectReference: {fileID: 1304987710}
     - target: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: danceChance
-      value: 0.3
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: drinkCorner
