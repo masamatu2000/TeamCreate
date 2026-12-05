@@ -1392,7 +1392,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 560117116}
-  - component: {fileID: 560117115}
   - component: {fileID: 560117117}
   - component: {fileID: 560117118}
   m_Layer: 0
@@ -1402,27 +1401,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &560117115
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 560117114}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bd6d03b27bbaad641ae4f9109cf524d7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RuleSceneManager
-  ruleImage: {fileID: 870189992}
-  ruleSprites:
-  - {fileID: 21300000, guid: c07bf372cd01be442b48cf17e3f0e809, type: 3}
-  - {fileID: 21300000, guid: 17a2bb636ba463341ae7dc7db94f09f3, type: 3}
-  - {fileID: 21300000, guid: dc82b78ca0b885143b372a501b5a1b4e, type: 3}
-  - {fileID: 21300000, guid: 5508e5f8f82dfd54099eed05ce30deb9, type: 3}
-  confirmPanel: {fileID: 2117921709}
-  longPressTime: 0.6
-  playSceneName: PlayScene
 --- !u!4 &560117116
 Transform:
   m_ObjectHideFlags: 0
@@ -5686,8 +5664,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1739514268}
   - component: {fileID: 1739514267}
-  - component: {fileID: 1739514266}
-  - component: {fileID: 1739514265}
   - component: {fileID: 1739514264}
   m_Layer: 0
   m_Name: Police
@@ -5711,56 +5687,6 @@ MonoBehaviour:
   agent: {fileID: 1739514267}
   idleModel: {fileID: 1829695316}
   walkModel: {fileID: 523102666}
---- !u!114 &1739514265
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1739514263}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: acb5c0612196f674ea4a3e66dee5caaf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PoliceController
-  voiceRecognizer: {fileID: 1739514266}
-  agent: {fileID: 1739514267}
-  fishCorner: {fileID: 0}
-  vegetableCorner: {fileID: 0}
-  snackCorner: {fileID: 0}
-  frozenFoodCorner: {fileID: 0}
-  drinkCorner: {fileID: 0}
-  preparedFoodCorner: {fileID: 0}
-  meatCorner: {fileID: 0}
-  breadCorner: {fileID: 0}
-  catchDistance: 15
-  arrestPolice: {fileID: 0}
-  idlePolice: {fileID: 1829695316}
-  customerPreview: {fileID: 0}
-  walkPolice: {fileID: 523102666}
-  targetMarker: {fileID: 0}
-  markerHeight: 2
-  markerCamera: {fileID: 0}
-  playSceneManager: {fileID: 0}
---- !u!114 &1739514266
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1739514263}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c525237afe2c654581d48e74f2604cc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VoiceRecognizer
-  forceKeywordRecognizer: 0
-  keywordCsv: {fileID: 4900000, guid: db1376c8b9d488745b4d65aab83f3bd3, type: 3}
-  releaseGraceTime: 1
-  BottonText: {fileID: 0}
-  recognizedText: {fileID: 0}
-  recognizedTextDisplayTime: 2
-  playSceneManager: {fileID: 0}
 --- !u!195 &1739514267
 NavMeshAgent:
   m_ObjectHideFlags: 0

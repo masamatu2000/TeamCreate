@@ -13,8 +13,9 @@ public class CustomerPreview : MonoBehaviour
     private Transform previewPoint;
 
     [SerializeField]
-    private GameObject previewPanel;
-
+    private GameObject SuccessPanel;
+    [SerializeField]
+    private GameObject FailedPanel;
     [SerializeField]
     private TMP_Text resultText;
 
@@ -28,9 +29,14 @@ public class CustomerPreview : MonoBehaviour
     private Coroutine previewCoroutine;
     private void Start()
     {
-        if (previewPanel != null)
+        if (SuccessPanel != null)
         {
-            previewPanel.SetActive(false);
+            SuccessPanel.SetActive(false);
+        }
+
+        if (FailedPanel != null)
+        {
+            FailedPanel.SetActive(false);
         }
     }
 
@@ -50,11 +56,7 @@ public class CustomerPreview : MonoBehaviour
             return;
         }
 
-        if (previewPanel == null)
-        {
-            Debug.LogError("previewPanel Ç™ê›íËÇ≥ÇÍÇƒÇ¢Ç‹ÇπÇÒÅI");
-            return;
-        }
+        
 
         if (customer == null)
         {
@@ -69,9 +71,14 @@ public class CustomerPreview : MonoBehaviour
 
             Clear();
 
-            if (previewPanel != null)
+            if (SuccessPanel != null)
             {
-                previewPanel.SetActive(false);
+                SuccessPanel.SetActive(false);
+            }
+
+            if (FailedPanel != null)
+            {
+                FailedPanel.SetActive(false);
             }
         }
 
@@ -94,9 +101,14 @@ public class CustomerPreview : MonoBehaviour
         Clear();
 
         // ïﬂÇ‹Ç¶ÇΩéûÇæÇØï\é¶
-        if (previewPanel != null)
+        if (SuccessPanel != null&& isThief)
         {
-            previewPanel.SetActive(true);
+            SuccessPanel.SetActive(true);
+        }
+
+        if (FailedPanel != null&&!isThief)
+        {
+            FailedPanel.SetActive(true);
         }
 
         if (resultText != null)
@@ -184,9 +196,14 @@ public class CustomerPreview : MonoBehaviour
 
 
         // UIÇ‡è¡Ç∑
-        if (previewPanel != null)
+        if (SuccessPanel != null)
         {
-            previewPanel.SetActive(false);
+            SuccessPanel.SetActive(false);
+        }
+
+        if (FailedPanel != null)
+        {
+            FailedPanel.SetActive(false);
         }
 
         previewCoroutine = null;

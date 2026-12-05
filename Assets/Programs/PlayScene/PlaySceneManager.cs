@@ -785,11 +785,9 @@ public class PlaySceneManager : MonoBehaviour
 /// </summary>
 public static class GameResultData
 {
-    public static int caughtCount;
+    public static int caughtCount=0;
 
-    public static int escapedThiefCount;
+    public static int escapedThiefCount=0;
 
-    public static int complaintCount;
-
-   
+    public static int complaintCount=0;
 }
