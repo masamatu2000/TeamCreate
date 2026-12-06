@@ -200,7 +200,7 @@ public class VoiceRecognizer : MonoBehaviour
         // ========================================
         // どれかのキーを押し始めた瞬間
         // ========================================
-
+        
         if (isAnyRadioKeyPressed && !isRadioPressed)
         {
             isRadioPressed = true;
@@ -208,7 +208,7 @@ public class VoiceRecognizer : MonoBehaviour
             if (BottonText != null)
             {
                 BottonText.text =
-                    "スペースを押したままマイクに話しかけてください";
+                    "押したままマイクに話しかけてください";
             }
 
             Debug.Log(
@@ -226,13 +226,7 @@ public class VoiceRecognizer : MonoBehaviour
 
             radioReleasedTime =
                 Time.time;
-
-            if (BottonText != null)
-            {
-                BottonText.text =
-                    "スペースを押してください";
-            }
-
+            BottonText.text = "押しながら話す";
             Debug.Log(
                 "音声入力終了"
             );

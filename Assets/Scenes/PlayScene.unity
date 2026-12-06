@@ -4207,7 +4207,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 170, y: 90}
+  m_AnchoredPosition: {x: 489, y: 90}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &80047833
@@ -4230,7 +4230,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u30B9\u30DA\u30FC\u30B9\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044"
+  m_text: "\u62BC\u3057\u306A\u304C\u3089\u8A71\u3059"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 6edb5ee0371a1934db4c664922fc1bd4, type: 2}
   m_sharedMaterial: {fileID: 3134873783997807851, guid: 6edb5ee0371a1934db4c664922fc1bd4, type: 2}
@@ -8001,6 +8001,50 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: police
+      value: 
+      objectReference: {fileID: 373946383}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: animator
+      value: 
+      objectReference: {fileID: 1240847708}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: fishCorner
+      value: 
+      objectReference: {fileID: 58864305}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: meatCorner
+      value: 
+      objectReference: {fileID: 1132839069}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: breadCorner
+      value: 
+      objectReference: {fileID: 1304987710}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: drinkCorner
+      value: 
+      objectReference: {fileID: 1085160861}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: snackCorner
+      value: 
+      objectReference: {fileID: 996301586}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: vegetableCorner
+      value: 
+      objectReference: {fileID: 1072783140}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: frozenFoodCorner
+      value: 
+      objectReference: {fileID: 182532850}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: playSceneManager
+      value: 
+      objectReference: {fileID: 1269856071}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: preparedFoodCorner
+      value: 
+      objectReference: {fileID: 262264544}
     - target: {fileID: 1606684157424982597, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: m_Radius
       value: 0.1
@@ -8161,6 +8205,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1455131812}
   m_SourcePrefab: {fileID: 100100000, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+--- !u!114 &139820760 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+  m_PrefabInstance: {fileID: 139820759}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1455131808}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61b365b7da8ee674ca559ae2aedf84db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Customer
 --- !u!1001 &142044386
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8742,21 +8797,24 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1874263180}
   - {fileID: 1823557802}
   - {fileID: 631140965}
   - {fileID: 908409047}
   - {fileID: 490226725}
   - {fileID: 80047832}
+  - {fileID: 1517246295}
+  - {fileID: 1400513741}
   - {fileID: 1301027150}
   - {fileID: 1060884854}
   - {fileID: 1154593671}
   - {fileID: 940979518}
   - {fileID: 2038111339}
   - {fileID: 287130770}
-  - {fileID: 677884660}
+  - {fileID: 888671680}
   - {fileID: 1142211350}
   - {fileID: 98878717}
-  - {fileID: 888671680}
+  - {fileID: 677884660}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -15264,7 +15322,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -853.44366, y: 219.4982}
+  m_AnchoredPosition: {x: -748, y: 219.4982}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &287130771
@@ -15287,7 +15345,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uFF4D\u30AD\u30FC\uFF1A\u30AD\u30FC\u30EF\u30FC\u30C9\u8868"
+  m_text: ":\u30AD\u30FC\u30EF\u30FC\u30C9\u8868"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 6edb5ee0371a1934db4c664922fc1bd4, type: 2}
   m_sharedMaterial: {fileID: 3134873783997807851, guid: 6edb5ee0371a1934db4c664922fc1bd4, type: 2}
@@ -19557,6 +19615,50 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: police
+      value: 
+      objectReference: {fileID: 373946383}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: animator
+      value: 
+      objectReference: {fileID: 1548564683}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: fishCorner
+      value: 
+      objectReference: {fileID: 58864305}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: meatCorner
+      value: 
+      objectReference: {fileID: 1132839069}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: breadCorner
+      value: 
+      objectReference: {fileID: 1304987710}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: drinkCorner
+      value: 
+      objectReference: {fileID: 1085160861}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: snackCorner
+      value: 
+      objectReference: {fileID: 996301586}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: vegetableCorner
+      value: 
+      objectReference: {fileID: 1072783140}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: frozenFoodCorner
+      value: 
+      objectReference: {fileID: 182532850}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: playSceneManager
+      value: 
+      objectReference: {fileID: 1269856071}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: preparedFoodCorner
+      value: 
+      objectReference: {fileID: 262264544}
     - target: {fileID: 1606684157424982597, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: m_Height
       value: 2
@@ -19729,6 +19831,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 2123531612}
   m_SourcePrefab: {fileID: 100100000, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+--- !u!114 &361614967 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+  m_PrefabInstance: {fileID: 361614966}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2123531608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61b365b7da8ee674ca559ae2aedf84db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Customer
 --- !u!1 &363282397
 GameObject:
   m_ObjectHideFlags: 0
@@ -31746,6 +31859,50 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: police
+      value: 
+      objectReference: {fileID: 373946383}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: animator
+      value: 
+      objectReference: {fileID: 745690364}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: fishCorner
+      value: 
+      objectReference: {fileID: 58864305}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: meatCorner
+      value: 
+      objectReference: {fileID: 1132839069}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: breadCorner
+      value: 
+      objectReference: {fileID: 1304987710}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: drinkCorner
+      value: 
+      objectReference: {fileID: 1085160861}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: snackCorner
+      value: 
+      objectReference: {fileID: 996301586}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: vegetableCorner
+      value: 
+      objectReference: {fileID: 1072783140}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: frozenFoodCorner
+      value: 
+      objectReference: {fileID: 182532850}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: playSceneManager
+      value: 
+      objectReference: {fileID: 1269856071}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: preparedFoodCorner
+      value: 
+      objectReference: {fileID: 262264544}
     - target: {fileID: 145838322895605527, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: m_Layer
       value: 3
@@ -32123,9 +32280,9 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &579170061 stripped
+--- !u!114 &579170060 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+  m_CorrespondingSourceObject: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
   m_PrefabInstance: {fileID: 579170056}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 579170057}
@@ -38557,17 +38714,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d6a78558aba1d5e43b2aeeac1795ed78, type: 3}
   m_PrefabInstance: {fileID: 710841400}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &713354298 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
-  m_PrefabInstance: {fileID: 139820759}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1455131808}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 61b365b7da8ee674ca559ae2aedf84db, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Customer
 --- !u!4 &713354300 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4829125637571551536, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
@@ -40787,6 +40933,11 @@ PrefabInstance:
 --- !u!4 &745690363 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 190e14bdc31a8504ba22deb32dd7831f, type: 3}
+  m_PrefabInstance: {fileID: 745690362}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &745690364 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 190e14bdc31a8504ba22deb32dd7831f, type: 3}
   m_PrefabInstance: {fileID: 745690362}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &745888104
@@ -48555,11 +48706,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
   customers:
-  - {fileID: 1160041053}
-  - {fileID: 1370086179}
-  - {fileID: 1653001594}
-  - {fileID: 713354298}
-  - {fileID: 579170061}
+  - {fileID: 6590967493039327829}
+  - {fileID: 361614967}
+  - {fileID: 976503647}
+  - {fileID: 139820760}
+  - {fileID: 579170060}
   thiefCount: 3
 --- !u!4 &882161755
 Transform:
@@ -52680,6 +52831,50 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: police
+      value: 
+      objectReference: {fileID: 373946383}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: animator
+      value: 
+      objectReference: {fileID: 1212377245}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: fishCorner
+      value: 
+      objectReference: {fileID: 58864305}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: meatCorner
+      value: 
+      objectReference: {fileID: 1132839069}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: breadCorner
+      value: 
+      objectReference: {fileID: 1304987710}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: drinkCorner
+      value: 
+      objectReference: {fileID: 1085160861}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: snackCorner
+      value: 
+      objectReference: {fileID: 996301586}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: vegetableCorner
+      value: 
+      objectReference: {fileID: 1072783140}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: frozenFoodCorner
+      value: 
+      objectReference: {fileID: 182532850}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: playSceneManager
+      value: 
+      objectReference: {fileID: 1269856071}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: preparedFoodCorner
+      value: 
+      objectReference: {fileID: 262264544}
     - target: {fileID: 1606684157424982597, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: m_Radius
       value: 0.1
@@ -52844,6 +53039,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1653001598}
   m_SourcePrefab: {fileID: 100100000, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+--- !u!114 &976503647 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+  m_PrefabInstance: {fileID: 976503646}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 562704190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61b365b7da8ee674ca559ae2aedf84db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Customer
 --- !u!1001 &977346772
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -61285,17 +61491,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1159386525}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1160041053 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
-  m_PrefabInstance: {fileID: 6590967493039327828}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1967818150}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 61b365b7da8ee674ca559ae2aedf84db, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Customer
 --- !u!1001 &1160123864
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -73282,17 +73477,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d6a78558aba1d5e43b2aeeac1795ed78, type: 3}
   m_PrefabInstance: {fileID: 1367467459}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1370086179 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
-  m_PrefabInstance: {fileID: 361614966}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2123531608}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 61b365b7da8ee674ca559ae2aedf84db, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Customer
 --- !u!4 &1370086181 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4829125637571551536, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
@@ -74386,6 +74570,81 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0d9328a047ba35e4c8a3ac56a0d2e920, type: 3}
   m_PrefabInstance: {fileID: 1392279034}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1400513740
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1400513741}
+  - component: {fileID: 1400513743}
+  - component: {fileID: 1400513742}
+  m_Layer: 5
+  m_Name: MKey
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1400513741
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1400513740}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 150186088}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -952, y: 158}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0, y: 0}
+--- !u!114 &1400513742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1400513740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 12e0d123d349ed241af098531ff3435f, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1400513743
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1400513740}
+  m_CullTransparentMesh: 1
 --- !u!1001 &1400848614
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -80733,6 +80992,81 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6148052cf3c0cd44e99e11e278233e95, type: 3}
   m_PrefabInstance: {fileID: 1516596124}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1517246294
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1517246295}
+  - component: {fileID: 1517246297}
+  - component: {fileID: 1517246296}
+  m_Layer: 5
+  m_Name: SpaceKey
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1517246295
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1517246294}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 150186088}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -945, y: -433}
+  m_SizeDelta: {x: 320, y: 100}
+  m_Pivot: {x: 0, y: 0}
+--- !u!114 &1517246296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1517246294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 541d56aca9a6e2142b17bed6abc03580, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1517246297
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1517246294}
+  m_CullTransparentMesh: 1
 --- !u!1 &1518978040
 GameObject:
   m_ObjectHideFlags: 0
@@ -89020,17 +89354,6 @@ Transform:
   - {fileID: 1191409501}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1653001594 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7093942547492779254, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
-  m_PrefabInstance: {fileID: 976503646}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 562704190}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 61b365b7da8ee674ca559ae2aedf84db, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Customer
 --- !u!54 &1653001598
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -100118,13 +100441,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1874263175}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 258404143}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 150186088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -115488,6 +115811,50 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: police
+      value: 
+      objectReference: {fileID: 373946383}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: animator
+      value: 
+      objectReference: {fileID: 1157559545}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: fishCorner
+      value: 
+      objectReference: {fileID: 58864305}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: meatCorner
+      value: 
+      objectReference: {fileID: 1132839069}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: breadCorner
+      value: 
+      objectReference: {fileID: 1304987710}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: drinkCorner
+      value: 
+      objectReference: {fileID: 1085160861}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: snackCorner
+      value: 
+      objectReference: {fileID: 996301586}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: vegetableCorner
+      value: 
+      objectReference: {fileID: 1072783140}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: frozenFoodCorner
+      value: 
+      objectReference: {fileID: 182532850}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: playSceneManager
+      value: 
+      objectReference: {fileID: 1269856071}
+    - target: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+      propertyPath: preparedFoodCorner
+      value: 
+      objectReference: {fileID: 262264544}
     - target: {fileID: 145838322895605527, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
       propertyPath: m_Layer
       value: 3
@@ -115828,6 +116195,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1967818154}
   m_SourcePrefab: {fileID: 100100000, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+--- !u!114 &6590967493039327829 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: -7487722104935515004, guid: 3e8e4112945e6274981ec58390aa4270, type: 3}
+  m_PrefabInstance: {fileID: 6590967493039327828}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1967818150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61b365b7da8ee674ca559ae2aedf84db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Customer
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -115984,4 +116362,3 @@ SceneRoots:
   - {fileID: 1040263714}
   - {fileID: 528304910}
   - {fileID: 1309590207}
-  - {fileID: 1874263180}
