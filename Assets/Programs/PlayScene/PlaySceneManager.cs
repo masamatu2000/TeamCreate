@@ -99,7 +99,7 @@ public class PlaySceneManager : MonoBehaviour
     [SerializeField]
     private string resultSceneName = "ResultScene";
 
-   
+
 
     // 現在のお客さん人数
     private int currentCustomerCount = 0;
@@ -341,8 +341,15 @@ public class PlaySceneManager : MonoBehaviour
         Customer[] customers =
            FindObjectsByType<Customer>(FindObjectsInactive.Exclude);
 
-        currentCustomerCount =
-            customers.Length;
+        currentCustomerCount = 0;
+        foreach (Customer customer in customers)
+        {
+            // 表示用に複製され、Customer が無効なオブジェクトは人数に含めない。
+            if (customer.isActiveAndEnabled)
+            {
+                currentCustomerCount++;
+            }
+        }
     }
 
 
@@ -407,7 +414,7 @@ public class PlaySceneManager : MonoBehaviour
         if (thiefCountText != null)
         {
             thiefCountText.text =
-               "泥棒 残り：" + (CustomerManager.GetThiefCount()-caughtThiefCount) + "人";
+               "泥棒 残り：" + (CustomerManager.GetThiefCount() - caughtThiefCount) + "人";
         }
 
     }
@@ -495,9 +502,8 @@ public class PlaySceneManager : MonoBehaviour
         {
             return;
         }
+        // 確保人数はここで更新し、店内人数は退店時に更新する。
         caughtThiefCount++;
-
-        CustomerExited();
 
         StartCoroutine(
        ShowCaptureResult("泥棒だった！")
@@ -681,7 +687,7 @@ public class PlaySceneManager : MonoBehaviour
         GameResultData.caughtCount = caughtCount;
         GameResultData.escapedThiefCount = escapedThiefCount;
         GameResultData.complaintCount = complaintCount;
-   
+
 
         // ゲーム内の移動・アニメーションなどを停止
         Time.timeScale = 0.0f;
@@ -785,9 +791,9 @@ public class PlaySceneManager : MonoBehaviour
 /// </summary>
 public static class GameResultData
 {
-    public static int caughtCount=0;
+    public static int caughtCount = 0;
 
-    public static int escapedThiefCount=0;
+    public static int escapedThiefCount = 0;
 
-    public static int complaintCount=0;
+    public static int complaintCount = 0;
 }
