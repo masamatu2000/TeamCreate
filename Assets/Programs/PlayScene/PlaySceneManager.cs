@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
@@ -30,11 +31,17 @@ public class PlaySceneManager : MonoBehaviour
     private bool isCountdownStarted = false;
 
 
+    [Header("確保結果UI")]
+    [SerializeField] private Image captureSuccessImage;
+    [SerializeField] private Image wrongCaptureImage;
+
     [SerializeField]
     private TextMeshProUGUI captureResultText;
 
     [SerializeField]
     private float captureResultDisplayTime = 2.0f;
+
+    private Coroutine captureResultRoutine;
 
     [Header("ゲーム時間")]
     [SerializeField]
@@ -136,10 +143,7 @@ public class PlaySceneManager : MonoBehaviour
         isGameStarted = false;
         isCountdownStarted = false;
 
-        if (captureResultText != null)
-        {
-            captureResultText.gameObject.SetActive(false);
-        }
+        HideCaptureResult();
 
         // 中央に開始メッセージを表示
         if (countdownText != null)
@@ -148,8 +152,14 @@ public class PlaySceneManager : MonoBehaviour
             countdownText.color = normalTimeColor;
             countdownText.text = "Push Space To Start";
         }
-
-
+        if (captureSuccessImage != null)
+        {
+            captureSuccessImage.gameObject.SetActive(false);
+        }
+        if (wrongCaptureImage != null)
+        {
+            wrongCaptureImage.gameObject.SetActive(false);
+        }
         UpdateCustomerCount();
         UpdateUI();
     }
@@ -505,9 +515,7 @@ public class PlaySceneManager : MonoBehaviour
         // 確保人数はここで更新し、店内人数は退店時に更新する。
         caughtThiefCount++;
 
-        StartCoroutine(
-       ShowCaptureResult("泥棒だった！")
-   );
+        ShowCaptureResult(captureSuccessImage, "泥棒だった！");
 
         if (caughtThiefCount ==
             CustomerManager.GetThiefCount())
@@ -544,19 +552,65 @@ public class PlaySceneManager : MonoBehaviour
         );
     }
 
-    private IEnumerator ShowCaptureResult(string message)
+    /// <summary>
+    /// 確保結果を表示する。前の結果が表示中なら新しい結果で上書きする。
+    /// </summary>
+    private void ShowCaptureResult(Image image, string fallbackMessage)
     {
-        if (captureResultText == null)
+        if (captureResultRoutine != null)
         {
-            yield break;
+            StopCoroutine(captureResultRoutine);
+            captureResultRoutine = null;
         }
 
-        captureResultText.gameObject.SetActive(true);
-        captureResultText.text = message;
+        HideCaptureResult();
 
-        yield return new WaitForSeconds(captureResultDisplayTime);
+        if (image != null)
+        {
+          image.transform.SetAsLastSibling();
+            image.gameObject.SetActive(true);
+        }
+        else if (captureResultText != null)
+        {
+            captureResultText.text = fallbackMessage;
+            captureResultText.gameObject.SetActive(true);
+        }
+        else
+        {
+            Debug.LogWarning("PlaySceneManagerの確保結果UIを設定してください。", this);
+            return;
+        }
 
-        captureResultText.gameObject.SetActive(false);
+        captureResultRoutine = StartCoroutine(HideCaptureResultAfterDelay());
+    }
+
+    /// <summary>
+    /// ゲーム終了で時間が止まった場合も、指定時間後に確保結果を隠す。
+    /// </summary>
+    private IEnumerator HideCaptureResultAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(captureResultDisplayTime);
+        HideCaptureResult();
+        captureResultRoutine = null;
+    }
+
+    private void HideCaptureResult()
+    {
+
+        if (captureSuccessImage != null)
+        {
+            captureSuccessImage.gameObject.SetActive(false);
+        }
+
+        if (wrongCaptureImage != null)
+        {
+            wrongCaptureImage.gameObject.SetActive(false);
+        }
+
+        if (captureResultText != null)
+        {
+            captureResultText.gameObject.SetActive(false);
+        }
     }
     // ==========================================================
     // クレーム関係
@@ -582,9 +636,7 @@ public class PlaySceneManager : MonoBehaviour
             sales = 0;
         }
 
-        StartCoroutine(
-       ShowCaptureResult("一般客だったようだ。。。")
-   );
+        ShowCaptureResult(wrongCaptureImage, "一般客だったようだ。。。");
 
         Debug.Log(
             "クレーム発生！" +
@@ -698,10 +750,10 @@ public class PlaySceneManager : MonoBehaviour
             voiceRecognizer.enabled = false;
         }
 
-        // 捕獲結果の文字を隠す
-        if (captureResultText != null)
+        // 最後の確保結果を表示し終えてから、終了メッセージに進む。
+        if (captureResultRoutine != null)
         {
-            captureResultText.gameObject.SetActive(false);
+            yield return captureResultRoutine;
         }
 
         if (countdownText != null)

@@ -7693,13 +7693,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8411c9d148b65bd4e9bf5f6c2c502333, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomerPreview
-  previewPoint: {fileID: 1979334823}
-  SuccessPanel: {fileID: 1142211349}
-  FailedPanel: {fileID: 98878716}
-  resultText: {fileID: 0}
-  displayTime: 2.5
-  previewTexture: {fileID: 8400000, guid: c23f8bd164078304b88feb26caedc367, type: 2}
-  previewObject: {fileID: 0}
 --- !u!4 &136286114
 Transform:
   m_ObjectHideFlags: 0
@@ -68116,6 +68109,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlaySceneManager
   countdownText: {fileID: 908409048}
+  captureSuccessImage: {fileID: 1142211351}
+  wrongCaptureImage: {fileID: 98878718}
   captureResultText: {fileID: 0}
   captureResultDisplayTime: 2
   gameTime: 180
