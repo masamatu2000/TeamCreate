@@ -736,7 +736,7 @@ public class PlaySceneManager : MonoBehaviour
     private IEnumerator FinishGameCoroutine()
     {
         // I—¹“_‚ÌŒ‹‰Ê‚ğ•Û‘¶
-        GameResultData.caughtCount = caughtCount;
+        GameResultData.caughtCount = caughtThiefCount;
         GameResultData.escapedThiefCount = escapedThiefCount;
         GameResultData.complaintCount = complaintCount;
 
