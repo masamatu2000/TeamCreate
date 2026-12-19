@@ -90,6 +90,7 @@ public class ResultSceneManager : MonoBehaviour
         {
             ReturnTitle();
         }
+
     }
 
     /// <summary>
@@ -98,13 +99,13 @@ public class ResultSceneManager : MonoBehaviour
     private void ShowResult()
     {
         capturedText.text =
-            "捕まえた人数：" + GameResultData.caughtCount;
-
+            "捕まえた泥棒の数：" + GameResultData.caughtCount;
+        
         escapedText.text =
             "逃がした泥棒の数：" + GameResultData.escapedThiefCount;
 
         complaintText.text =
-            "間違えた数：" + GameResultData.complaintCount;
+            "誤認確保したお客さんの数：" + GameResultData.complaintCount;
 
        
     }

@@ -23,7 +23,7 @@ public class PoliceController : MonoBehaviour
     [SerializeField] private float catchDistance = 4.0f;
 
 
-    [Header("泥棒捕獲用警備員")]
+    [Header("泥棒連行用警備員のひな型")]
     [SerializeField]
     private ArrestPoliceController arrestPolice;
 
@@ -33,8 +33,8 @@ public class PoliceController : MonoBehaviour
 
     [Header("捕獲結果UI")]
     [SerializeField]
-    private CustomerPreview customerPreview;
-    [SerializeField]
+    
+  
     private GameObject walkPolice;
     [Header("捕獲対象マーカー")]
     [SerializeField]
@@ -90,16 +90,19 @@ public class PoliceController : MonoBehaviour
             agent.isStopped = true;
             agent.ResetPath();
 
+            VoiceCommand arrivedCommand = pendingCommand;
+            pendingCommand = null;
+
             ShowIdle();
 
             // ========================================
             // 警備員の現在コーナーを記録
             // ========================================
-            if (pendingCommand != null &&
-                pendingCommand.corner != CornerType.None)
+            if (arrivedCommand != null &&
+                arrivedCommand.corner != CornerType.None)
             {
                 currentCorner =
-                    pendingCommand.corner;
+                    arrivedCommand.corner;
             }
 
             Debug.Log(
@@ -107,13 +110,13 @@ public class PoliceController : MonoBehaviour
                 currentCorner
             );
 
-            if (pendingCommand != null &&
-                pendingCommand.isCaptureCommand)
+            if (arrivedCommand != null &&
+                arrivedCommand.isCaptureCommand)
             {
                 Debug.Log("お客さんを探します");
 
                 TryCatchCustomer(
-                    pendingCommand
+                    arrivedCommand
                 );
             }
         }
@@ -143,8 +146,6 @@ public class PoliceController : MonoBehaviour
             );
         }
 
-        pendingCommand = command;
-
         // コーナーが指定されている場合
         if (command.corner != CornerType.None)
         {
@@ -160,7 +161,7 @@ public class PoliceController : MonoBehaviour
                 return;
             }
 
-            MoveTo(destination);
+            MoveTo(destination, command);
 
             return;
         }
@@ -264,7 +265,7 @@ public class PoliceController : MonoBehaviour
     /// <summary>
     /// 指定された場所へ警備員を移動させる
     /// </summary>
-    private void MoveTo(Transform destination)
+    private void MoveTo(Transform destination, VoiceCommand command)
     {
         if (agent == null ||
             !agent.isOnNavMesh)
@@ -275,15 +276,18 @@ public class PoliceController : MonoBehaviour
 
             return;
         }
-        ShowWalk();
+        if (!agent.SetDestination(destination.position))
+        {
+            Debug.LogWarning(destination.name + "への移動先を設定できませんでした");
+            return;
+        }
+
+        pendingCommand = command;
+        isMovingToCorner = true;
 
         // StopPoliceで停止していた場合に再開
         agent.isStopped = false;
-
-        agent.SetDestination(
-            destination.position
-        );
-        isMovingToCorner = true;
+        ShowWalk();
 
         Debug.Log(
             destination.name +
@@ -300,19 +304,12 @@ public class PoliceController : MonoBehaviour
 
         if (nearestCustomer == null)
         {
-            if (command.HasNoFeature())
-            {
-                Debug.Log("近くに捕まえられるお客さんがいません");
-            }
-            else
-            {
-                Debug.Log("近くに指定された特徴のお客さんがいません");
-            }
-
+            ShowCaptureFailure(command.HasNoFeature()
+                ? "警備員の近くに確保できる人がいません"
+                : "警備員の近くに指定された特徴の人がいません");
             return;
         }
 
-        Debug.Log(nearestCustomer.name + "を捕獲します");
         CatchCustomer(nearestCustomer);
     }
 
@@ -326,27 +323,49 @@ public class PoliceController : MonoBehaviour
             return;
         }
 
-        // 捕獲結果を表示
-        if (customerPreview != null)
+        if (customer.IsThief && !TryDispatchArrestPolice(customer))
         {
-            customerPreview.Show(
-                customer,
-                customer.IsThief
-            );
+            ShowCaptureFailure("連行用の警備員が向かえませんでした");
+            return;
         }
 
-        if (customer.IsThief)
-        {
-            customer.Catch();
+        Debug.Log(customer.name + "を捕獲します");
+       
 
-            arrestPolice.StartArrest(
-                customer
-            );
-        }
-        else
+        customer.Catch();
+    }
+
+    private void ShowCaptureFailure(string message)
+    {
+        Debug.Log(message, this);
+        if (voiceRecognizer != null)
         {
-            customer.Catch();
+            voiceRecognizer.ShowCommandFeedback(message);
         }
+    }
+
+    private bool TryDispatchArrestPolice(Customer customer)
+    {
+        if (arrestPolice == null)
+        {
+            Debug.LogWarning("連行用警備員のひな型を設定してください", this);
+            return false;
+        }
+
+        Transform spawn = arrestPolice.transform;
+        ArrestPoliceController escort = Instantiate(
+            arrestPolice,
+            spawn.position,
+            spawn.rotation
+        );
+
+        if (escort.TryStartArrest(customer, playSceneManager))
+        {
+            return true;
+        }
+
+        Destroy(escort.gameObject);
+        return false;
     }
 
     private void OnDestroy()

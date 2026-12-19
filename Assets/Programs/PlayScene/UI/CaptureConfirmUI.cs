@@ -6,7 +6,7 @@ using UnityEngine;
 public class CaptureConfirmUI : MonoBehaviour
 {
     [SerializeField] private GameObject panel;
-    [SerializeField] private CustomerPreview customerPreview;
+    
 
     private void Start()
     {
@@ -28,13 +28,7 @@ public class CaptureConfirmUI : MonoBehaviour
         }
 
         // お客さんの3Dプレビューを表示
-        if (customerPreview != null)
-        {
-            customerPreview.Show(
-      customer,
-      customer.IsThief
-  );
-        }
+      
 
         // 確認画面を表示
         if (panel != null)
@@ -53,9 +47,6 @@ public class CaptureConfirmUI : MonoBehaviour
             panel.SetActive(false);
         }
 
-        if (customerPreview != null)
-        {
-            customerPreview.Clear();
-        }
+        
     }
 }
