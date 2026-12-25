@@ -1,11 +1,11 @@
-
+ï»¿
 using UnityEngine;
 using UnityEngine.AI;
 using System.Collections;
 using System.Collections.Generic;
 
 // ========================================
-// ƒAƒjƒ[ƒVƒ‡ƒ“ó‘Ô
+// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³çŠ¶æ…‹
 // ========================================
 public enum CustomerAnimationState
 {
@@ -15,20 +15,22 @@ public enum CustomerAnimationState
     LookAround = 3,
     CrouchPick = 4,
     TakeItem = 5,
-    ArrestedWalk = 6
+    ArrestedWalk = 6,
+    Surprised = 7,
+    Dance = 8
 }
 
 /// <summary>
-/// ‚¨‹q‚³‚ñ1l•ª‚Ìˆ—
+/// ãŠå®¢ã•ã‚“1äººåˆ†ã®å‹•ä½œã‚’ç®¡ç†ã™ã‚‹
 /// </summary>
 [RequireComponent(typeof(NavMeshAgent))]
 public class Customer : MonoBehaviour
 {
     // ========================================
-    // ˆÚ“®İ’è
+    // ç§»å‹•è¨­å®š
     // ========================================
 
-    [Header("ˆÚ“®İ’è")]
+    [Header("ç§»å‹•è¨­å®š")]
 
     [SerializeField]
     private float moveRadius = 5.0f;
@@ -43,10 +45,10 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // NavMeshŒŸõİ’è
+    // NavMeshæ¤œç´¢è¨­å®š
     // ========================================
 
-    [Header("NavMeshŒŸõİ’è")]
+    [Header("NavMeshæ¤œç´¢è¨­å®š")]
 
     [SerializeField]
     private float navMeshSampleDistance = 1.0f;
@@ -56,10 +58,10 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // ˆÚ“®‘¬“x
+    // ç§»å‹•é€Ÿåº¦
     // ========================================
 
-    [Header("ˆÚ“®‘¬“x")]
+    [Header("ç§»å‹•é€Ÿåº¦")]
 
     [SerializeField]
     private float normalSpeed = 2.0f;
@@ -73,20 +75,38 @@ public class Customer : MonoBehaviour
     [SerializeField]
     private float suspiciousFastWalkTime = 2.5f;
 
-    [Header("’I‚ª‘½‚¢ƒR[ƒi[İ’è")]
+    [Header("ãŠå®¢ã•ã‚“åŒå£«ã®é‡ãªã‚Šé˜²æ­¢")]
 
-    [Tooltip("‚¨‰ÙqEˆù—¿ƒR[ƒi[‚ÅAs“®Œã‚É“¯‚¶ƒR[ƒi[“à‚Ì•Ê’I‚ÖˆÚ“®‚·‚éŠm—¦")]
+    [SerializeField]
+    private float minimumAgentRadius = 0.4f;
+
+    [SerializeField]
+    [Range(0, 99)]
+    private int avoidancePriorityMin = 20;
+
+    [SerializeField]
+    [Range(0, 99)]
+    private int avoidancePriorityMax = 80;
+
+    [Header("å¤§ããªã‚³ãƒ¼ãƒŠãƒ¼ã®ç§»å‹•è¨­å®š")]
+
+    [Tooltip("ãŠè“å­ãƒ»é£²æ–™ã‚³ãƒ¼ãƒŠãƒ¼ã§ã€åŒã˜ã‚³ãƒ¼ãƒŠãƒ¼å†…ã®åˆ¥ã®å ´æ‰€ã¸ç§»å‹•ã™ã‚‹ç¢ºç‡")]
     [Range(0.0f, 1.0f)]
     [SerializeField]
     private float stayInLargeCornerRate = 0.6f;
 
-    // Œ»İŒü‚©‚Á‚Ä‚¢‚éActionPoint
+    // ç¾åœ¨ä½¿ç”¨ã—ã¦ã„ã‚‹ActionPoint
     private Transform currentActionPoint;
+
+    private Transform reservedActionPoint;
+
+    private static readonly HashSet<Transform> reservedActionPoints =
+        new HashSet<Transform>();
     // ========================================
-    // •sRs“®Šm—¦
+    // ä¸å¯©è¡Œå‹•ã®ç¢ºç‡
     // ========================================
 
-    [Header("•sRs“®Šm—¦")]
+    [Header("ä¸å¯©è¡Œå‹•ã®ç¢ºç‡")]
 
     [Range(0.0f, 1.0f)]
     [SerializeField]
@@ -98,10 +118,10 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // ŠeƒR[ƒi[
+    // å„ã‚³ãƒ¼ãƒŠãƒ¼
     // ========================================
 
-    [Header("ŠeƒR[ƒi[")]
+    [Header("å„ã‚³ãƒ¼ãƒŠãƒ¼")]
 
     [SerializeField]
     private Transform fishCorner;
@@ -129,10 +149,10 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // “D–_İ’è
+    // æ³¥æ£’è¨­å®š
     // ========================================
 
-    [Header("“D–_İ’è")]
+    [Header("æ³¥æ£’è¨­å®š")]
 
     [SerializeField]
     private Transform police;
@@ -140,16 +160,26 @@ public class Customer : MonoBehaviour
     [SerializeField]
     private float escapeDistance = 8.0f;
 
-    [Tooltip("“D–_‚ª“¦‚°‚½ŒãA‚»‚ÌƒR[ƒi[“à‚Å“®‚­”ÍˆÍ")]
+    [Header("è­¦å‚™å“¡ã«æ°—ã¥ã„ãŸæ™‚ã®ã³ã£ãã‚Š")]
+    [SerializeField]
+    private string surprisedStateName = "Base Layer.Surprised";
+
+    [Tooltip("Animatorè¨­å®šã«å•é¡ŒãŒã‚ã‚‹å ´åˆã®åœæ­¢é˜²æ­¢ç”¨ã€‚ãƒ¢ãƒ¼ã‚·ãƒ§ãƒ³ã‚ˆã‚Šé•·ãè¨­å®š")]
+    [SerializeField, Min(1f)]
+    private float maxSurprisedTime = 10f;
+
+    private bool isSurprised;
+
+    [Tooltip("è­¦å‚™å“¡ãŒè¿‘ã¥ã„ãŸã‚‰ã€ç¾åœ¨ã®ã‚³ãƒ¼ãƒŠãƒ¼ã‹ã‚‰é€ƒã’ã‚‹è·é›¢")]
     [SerializeField]
     private float thiefMoveRadius = 2.0f;
 
 
     // ========================================
-    // ‚¨‹q‚³‚ñî•ñ
+    // ãŠå®¢ã•ã‚“ã®ç‰¹å¾´
     // ========================================
 
-    [Header("‚¨‹q‚³‚ñî•ñ")]
+    [Header("ãŠå®¢ã•ã‚“ã®ç‰¹å¾´")]
 
     [SerializeField]
     private CustomerColor clothesColor;
@@ -169,17 +199,45 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // ƒAƒjƒ[ƒVƒ‡ƒ“
+    // ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
     // ========================================
 
-    [Header("ƒAƒjƒ[ƒVƒ‡ƒ“")]
+    [Header("ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³")]
 
     [SerializeField]
     private Animator animator;
 
+    [SerializeField]
+    private float idleBeforeActionTime = 0.15f;
+
+    [SerializeField]
+    private float maxCornerActionTime = 10.0f;
+
+    [Header("è²·ã„ç‰©ä¸­ã®ãƒ©ãƒ³ãƒ€ãƒ ãƒ€ãƒ³ã‚¹")]
+
+    [Tooltip("ã‚³ãƒ¼ãƒŠãƒ¼åˆ°ç€æ™‚ã«è¸Šã‚‹ç¢ºç‡ã€‚0.1ã§10%ã€1ã§æ¯å›")]
+    [SerializeField, Range(0f, 1f)]
+    private float danceChance = 0.1f;
+
+    [Tooltip("Animatorã®Base Layerç›´ä¸‹ã«Danceã‚¹ãƒ†ãƒ¼ãƒˆã‚’é…ç½®ã—ã¦ãã ã•ã„")]
+    [SerializeField]
+    private string danceStateName = "Base Layer.Dance";
+
+    [Tooltip("è¨­å®šãƒŸã‚¹ã«ã‚ˆã‚‹åœæ­¢é˜²æ­¢ã€‚ãƒ€ãƒ³ã‚¹1å›ã®é•·ã•ã‚ˆã‚Šé•·ãã—ã¦ãã ã•ã„")]
+    [SerializeField, Min(1f)]
+    private float maxDanceTime = 30f;
+
+    [Header("ç§»å‹•åœæ­¢ã‹ã‚‰ã®å¾©æ—§")]
+
+    [SerializeField]
+    private float stuckTimeLimit = 3.0f;
+
+    [SerializeField]
+    private float stuckMoveThreshold = 0.03f;
+
 
     // ========================================
-    // ‚»‚Ì‘¼
+    // ãã®ä»–
     // ========================================
 
     [SerializeField]
@@ -187,7 +245,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // ŒöŠJî•ñ
+    // å…¬é–‹ãƒ—ãƒ­ãƒ‘ãƒ†ã‚£
     // ========================================
 
     public bool IsThief => isThief;
@@ -196,7 +254,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // “à•”•Ï”
+    // å†…éƒ¨å¤‰æ•°
     // ========================================
 
     private NavMeshAgent agent;
@@ -217,6 +275,14 @@ public class Customer : MonoBehaviour
 
     private bool wasGameStarted;
 
+    private bool hasMoveDestination;
+
+    private Vector3 moveDestination;
+
+    private Vector3 lastMoveCheckPosition;
+
+    private float stuckTimer;
+
     private CustomerAnimationState currentAnimationState =
         (CustomerAnimationState)(-1);
 
@@ -229,6 +295,33 @@ public class Customer : MonoBehaviour
     {
         agent =
             GetComponent<NavMeshAgent>();
+
+        agent.radius =
+            Mathf.Max(
+                agent.radius,
+                minimumAgentRadius
+            );
+
+        agent.obstacleAvoidanceType =
+            ObstacleAvoidanceType.HighQualityObstacleAvoidance;
+
+        int minimumPriority =
+            Mathf.Min(
+                avoidancePriorityMin,
+                avoidancePriorityMax
+            );
+
+        int maximumPriority =
+            Mathf.Max(
+                avoidancePriorityMin,
+                avoidancePriorityMax
+            );
+
+        agent.avoidancePriority =
+            Random.Range(
+                minimumPriority,
+                maximumPriority + 1
+            );
 
         rb =
             GetComponent<Rigidbody>();
@@ -261,7 +354,7 @@ public class Customer : MonoBehaviour
 
     private void Start()
     {
-       
+
         if (playSceneManager == null)
         {
             playSceneManager =
@@ -271,12 +364,15 @@ public class Customer : MonoBehaviour
 
         PlaceAtRandomCorner();
 
+        lastMoveCheckPosition =
+            transform.position;
+
 
         SetMoveSpeed();
 
 
         // ========================================
-        // Å‰‚Ì–Ú“I’n
+        // æœ€åˆã®ç›®çš„åœ°
         // ========================================
 
         if (isThief)
@@ -293,7 +389,7 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // ƒJƒEƒ“ƒgƒ_ƒEƒ“’†‚È‚ç’â~
+        // ã‚²ãƒ¼ãƒ é–‹å§‹å‰ã¯å‹•ã‹ã•ãªã„
         // ========================================
 
         if (playSceneManager != null &&
@@ -315,7 +411,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // RigidbodyŒÅ’è
+    // Rigidbodyå›ºå®š
     // ========================================
 
     private void FreezeCustomer()
@@ -331,11 +427,7 @@ public class Customer : MonoBehaviour
             RigidbodyConstraints.FreezeRotation;
 
 
-        rb.linearVelocity =
-            Vector3.zero;
 
-        rb.angularVelocity =
-            Vector3.zero;
     }
 
 
@@ -370,7 +462,7 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // ƒQ[ƒ€ŠJn‘O
+        // ã‚²ãƒ¼ãƒ é–‹å§‹å‰
         // ========================================
 
         if (!isGameStarted)
@@ -389,7 +481,7 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // ƒQ[ƒ€ŠJnuŠÔ
+        // ã‚²ãƒ¼ãƒ é–‹å§‹ç›´å¾Œ
         // ========================================
 
         if (!wasGameStarted)
@@ -411,7 +503,7 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // •ßŠlÏ‚İ
+        // æ•ç²æ¸ˆã¿
         // ========================================
 
         if (IsCaught)
@@ -422,8 +514,27 @@ public class Customer : MonoBehaviour
         }
 
 
+        // ãƒãƒ¼ã‚ºä¸­ã¯è·é›¢åˆ¤å®šã‚‚é€²ã‚ãªã„ã€‚
+        if (Time.timeScale <= 0f)
+        {
+            return;
+        }
+
+        // å•†å“ã‚’å–ã£ã¦ã„ã‚‹æœ€ä¸­ã«ã‚‚è­¦å‚™å“¡ã‚’æ¤œçŸ¥ã™ã‚‹ã€‚
+        if (!isSurprised)
+        {
+            CheckPoliceDistance();
+        }
+
+        if (isSurprised)
+        {
+            StopAgent();
+            UpdateAnimation();
+            return;
+        }
+
         // ========================================
-        // ƒLƒ‡ƒƒLƒ‡ƒ’†
+        // è¦‹å›ã—ä¸­
         // ========================================
 
         if (isLookingAround)
@@ -437,14 +548,12 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // ¤•i‚ğŒ©‚éEæ‚é
+        // å•†å“ã‚’å–ã‚‹ãƒ»å¾…æ©Ÿä¸­
         // ========================================
 
         if (isWaiting)
         {
             StopAgent();
-
-            Wait();
 
             UpdateAnimation();
 
@@ -453,25 +562,14 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // ’ÊíˆÚ“®
+        // é€šå¸¸ç§»å‹•
         // ========================================
 
         ResumeAgent();
 
 
         // ========================================
-        // “D–_‚ªŒx”õˆõ‚©‚ç“¦‚°‚é
-        // ========================================
-
-        if (isThief &&
-            !hasEscaped)
-        {
-            CheckPoliceDistance();
-        }
-
-
-        // ========================================
-        // Œo˜HŒvZ’†
+        // çµŒè·¯ã®è¨ˆç®—ä¸­
         // ========================================
 
         if (agent.pathPending)
@@ -483,13 +581,39 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // –Ú“I’n“’…”»’è
+        // æ£šã‚„ä»–ã®ãŠå®¢ã•ã‚“ã«å¼•ã£ã‹ã‹ã£ãŸå ´åˆã®å¾©æ—§
         // ========================================
 
-        if (agent.hasPath &&
-            agent.remainingDistance <=
-            agent.stoppingDistance + 0.3f)
+        if (CheckAndRecoverFromStuck())
         {
+            UpdateAnimation();
+
+            return;
+        }
+
+
+        // ========================================
+        // ç›®çš„åœ°ã¸ã®åˆ°ç€ç¢ºèª
+        // ========================================
+
+        Vector3 destinationOffset =
+            moveDestination - transform.position;
+
+        destinationOffset.y =
+            0.0f;
+
+        float arrivalDistance =
+            agent.stoppingDistance + 0.3f;
+
+        if (hasMoveDestination &&
+            destinationOffset.sqrMagnitude <=
+                arrivalDistance * arrivalDistance &&
+            (!agent.hasPath ||
+             agent.velocity.sqrMagnitude <= 0.01f))
+        {
+            hasMoveDestination =
+                false;
+
             StartWaiting();
 
             UpdateAnimation();
@@ -503,7 +627,107 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // NavMeshAgent’â~
+    // ç§»å‹•ä¸­ã«ä¸€å®šæ™‚é–“ã»ã¨ã‚“ã©é€²ã¾ãªã‹ã£ãŸå ´åˆã€
+    // åˆ¥ã®ç›®çš„åœ°ã‚’è¨­å®šã—ã¦å¾©æ—§ã™ã‚‹
+    // ========================================
+
+    private bool CheckAndRecoverFromStuck()
+    {
+        if (agent == null ||
+            !agent.isOnNavMesh ||
+            agent.isStopped ||
+            agent.pathPending)
+        {
+            stuckTimer = 0.0f;
+            lastMoveCheckPosition = transform.position;
+
+            return false;
+        }
+
+        // ç›®çš„åœ°ã®è¨­å®šè‡ªä½“ã«å¤±æ•—ã—ãŸå ´åˆã‚‚ã€
+        // å°‘ã—å¾…ã£ã¦ã‹ã‚‰åˆ¥ã®ç›®çš„åœ°ã‚’æ¢ã—ç›´ã™ã€‚
+        if (!hasMoveDestination)
+        {
+            stuckTimer += Time.deltaTime;
+
+            if (stuckTimer < stuckTimeLimit)
+            {
+                return false;
+            }
+
+            stuckTimer = 0.0f;
+
+            if (isThief)
+            {
+                SetDestinationAroundCurrentCorner();
+            }
+            else
+            {
+                MoveToRandomCorner();
+            }
+
+            SetAnimation(
+                CustomerAnimationState.Walk
+            );
+
+            ResumeAgent();
+
+            return true;
+        }
+
+        Vector3 movedOffset =
+            transform.position - lastMoveCheckPosition;
+
+        movedOffset.y =
+            0.0f;
+
+        float moveThresholdSqr =
+            stuckMoveThreshold * stuckMoveThreshold;
+
+        if (movedOffset.sqrMagnitude <= moveThresholdSqr &&
+            agent.velocity.sqrMagnitude <= 0.01f)
+        {
+            stuckTimer += Time.deltaTime;
+        }
+        else
+        {
+            stuckTimer = 0.0f;
+        }
+
+        lastMoveCheckPosition =
+            transform.position;
+
+        if (stuckTimer < stuckTimeLimit)
+        {
+            return false;
+        }
+
+        stuckTimer = 0.0f;
+        hasMoveDestination = false;
+
+        agent.ResetPath();
+
+        if (isThief)
+        {
+            SetDestinationAroundCurrentCorner();
+        }
+        else
+        {
+            MoveToRandomCorner();
+        }
+
+        SetAnimation(
+            CustomerAnimationState.Walk
+        );
+
+        ResumeAgent();
+
+        return true;
+    }
+
+
+    // ========================================
+    // NavMeshAgentåœæ­¢
     // ========================================
 
     private void StopAgent()
@@ -524,7 +748,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // NavMeshAgentÄŠJ
+    // NavMeshAgentå†é–‹
     // ========================================
 
     private void ResumeAgent()
@@ -542,7 +766,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // ƒAƒjƒ[ƒVƒ‡ƒ“XV
+    // ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³æ›´æ–°
     // ========================================
 
     private void UpdateAnimation()
@@ -555,7 +779,7 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // •ßŠlÏ‚İ
+        // æ•ç²æ¸ˆã¿
         // ========================================
 
         if (IsCaught)
@@ -575,7 +799,7 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // ƒQ[ƒ€ŠJn‘O
+        // ã‚²ãƒ¼ãƒ é–‹å§‹å‰
         // ========================================
 
         if (playSceneManager != null &&
@@ -590,8 +814,14 @@ public class Customer : MonoBehaviour
         }
 
 
+        if (isSurprised)
+        {
+            animator.SetFloat("Speed", 0f);
+            return;
+        }
+
         // ========================================
-        // ¤•iæ“¾’†
+        // å•†å“ã‚’å–ã‚‹å‹•ä½œ
         // ========================================
 
         if (isWaiting)
@@ -606,7 +836,7 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // ƒLƒ‡ƒƒLƒ‡ƒ’†
+        // è¦‹å›ã—ä¸­
         // ========================================
 
         if (isLookingAround)
@@ -621,35 +851,26 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // ’Êíó‘Ô
+        // é€šå¸¸ç§»å‹•
         // ========================================
 
-        SetAnimation(
-            CustomerAnimationState.Idle
-        );
-
-
-        float speed =
-            0.0f;
-
-
-        if (agent.isOnNavMesh &&
-            !agent.isStopped)
-        {
-            speed =
-                agent.velocity.magnitude;
-        }
-
-
+        // ã‚²ãƒ¼ãƒ é–‹å§‹å¾Œã€è¡Œå‹•ä¸­ã§ãªã‘ã‚Œã°å¿…ãšWalkã€‚
+        // NavMeshAgentã®é€Ÿåº¦ãŒä¸€ç¬0ã«ãªã£ã¦ã‚‚Idleã¸æˆ»ã•ãªã„ã€‚
         animator.SetFloat(
             "Speed",
-            speed
+            1.0f
+        );
+
+        SetAnimation(
+            hasEscaped
+                ? CustomerAnimationState.FastWalk
+                : CustomerAnimationState.Walk
         );
     }
 
 
     // ========================================
-    // “ÁêƒAƒjƒ[ƒVƒ‡ƒ“Ø‚è‘Ö‚¦
+    // çŠ¶æ…‹ã«å¿œã˜ãŸã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³åˆ‡ã‚Šæ›¿ãˆ
     // ========================================
 
     private void SetAnimation(
@@ -673,14 +894,14 @@ public class Customer : MonoBehaviour
 
 
         animator.SetInteger(
-            "AnimationState",
-            (int)state
-        );
+     "AnimationState",
+     (int)state
+ );
     }
 
 
     // ========================================
-    // ’Êí‘¬“xİ’è
+    // é€šå¸¸ã®ç§»å‹•é€Ÿåº¦è¨­å®š
     // ========================================
 
     private void SetMoveSpeed()
@@ -715,7 +936,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // –Ú“I’n“’…
+    // ç›®çš„åœ°ã®è¨­å®š
     // ========================================
 
     private void StartWaiting()
@@ -731,45 +952,262 @@ public class Customer : MonoBehaviour
 
         StopAgent();
 
-
-        // ========================================
-        // ˆê”Ê‹q 10%
-        // “D–_   30%
-        // ========================================
-
-        float suspiciousRate =
-            isThief
-                ? thiefSuspiciousRate
-                : normalCustomerSuspiciousRate;
-
-
-        bool doSuspiciousAction =
-            Random.value <
-            suspiciousRate;
-
-
-        // ========================================
-        // ’Êís“®
-        // ========================================
-
-        if (!doSuspiciousAction)
+        if (agent != null &&
+            agent.isOnNavMesh)
         {
-            StartNormalAction();
+            agent.ResetPath();
+        }
 
-            return;
+        isWaiting =
+            true;
+
+        isLookingAround =
+            false;
+
+        if (animator != null)
+        {
+            animator.SetFloat(
+                "Speed",
+                0.0f
+            );
         }
 
 
         // ========================================
-        // •sRs“®
+        // ä¸€èˆ¬å®¢ 10%
+        // æ³¥æ£’ 30%
         // ========================================
 
-        StartSuspiciousAction();
+        CustomerAnimationState actionState =
+            CustomerAnimationState.TakeItem;
+
+        bool playIdleFirst =
+            isThief;
+
+        // ä¸€èˆ¬å®¢ã¯Walkã¨Pickã ã‘ã‚’ä½¿ç”¨ã™ã‚‹ã€‚
+        // æ³¥æ£’ã ã‘ã¯å¾“æ¥ã®ä¸å¯©è¡Œå‹•ã‚’æ®‹ã™ã€‚
+        if (isThief)
+        {
+            SetAnimation(
+                CustomerAnimationState.Idle
+            );
+
+            if (Random.value < thiefSuspiciousRate)
+            {
+                actionState =
+                    Random.value < 0.5f
+                        ? CustomerAnimationState.CrouchPick
+                        : CustomerAnimationState.LookAround;
+            }
+        }
+
+        // ä¸€èˆ¬å®¢ãƒ»æ³¥æ£’ã®ä¸¡æ–¹ãŒã€åŒã˜ç¢ºç‡ã§ãƒ€ãƒ³ã‚¹ã‚’é¸ã¶ã€‚
+        // çŠ¯ç½ªåˆ¤å®šã«Danceã¯å«ã‚ãªã„ã®ã§ã€è¸Šã£ã¦ã„ã‚‹ã ã‘ã§ã¯é€ƒã’ãªã„ã€‚
+        if (Random.value < danceChance)
+        {
+            int danceHash = Animator.StringToHash(danceStateName);
+            if (animator != null && animator.isActiveAndEnabled &&
+                animator.runtimeAnimatorController != null &&
+                animator.HasState(0, danceHash))
+            {
+                actionState = CustomerAnimationState.Dance;
+                playIdleFirst = true;
+                SetAnimation(CustomerAnimationState.Idle);
+            }
+            else
+            {
+                Debug.LogWarning(
+                    $"{name}: {danceStateName}ãŒè¦‹ã¤ã‹ã‚‰ãªã„ãŸã‚é€šå¸¸ã®è²·ã„ç‰©ã‚’ç¶šã‘ã¾ã™ã€‚", this);
+            }
+        }
+
+        StartCoroutine(
+            PlayCornerAction(
+                actionState,
+                playIdleFirst
+            )
+        );
     }
 
 
     // ========================================
-    // ’Êís“®
+    // Idleã‹ã‚‰ã‚³ãƒ¼ãƒŠãƒ¼è¡Œå‹•ã‚’å†ç”Ÿã—ã€
+    // ãƒ¢ãƒ¼ã‚·ãƒ§ãƒ³ãŒçµ‚ã‚ã£ã¦ã‹ã‚‰æ¬¡ã®ç§»å‹•ã‚’å§‹ã‚ã‚‹
+    // ========================================
+
+    private IEnumerator PlayCornerAction(
+        CustomerAnimationState actionState,
+        bool playIdleFirst)
+    {
+        if (playIdleFirst)
+        {
+            yield return new WaitForSeconds(
+                idleBeforeActionTime
+            );
+        }
+        else
+        {
+            yield return null;
+        }
+
+        if (IsCaught)
+        {
+            yield break;
+        }
+
+        int idleStateHash =
+            animator != null
+                ? animator.GetCurrentAnimatorStateInfo(0).fullPathHash
+                : 0;
+
+        bool isDanceAction = actionState == CustomerAnimationState.Dance;
+        int expectedDanceHash = Animator.StringToHash(danceStateName);
+        float actionTimeLimit = isDanceAction
+            ? Mathf.Max(1f, maxDanceTime)
+            : maxCornerActionTime;
+
+        SetAnimation(actionState);
+
+        bool actionStarted =
+            false;
+
+        int actionStateHash =
+            0;
+
+        float elapsedTime =
+            0.0f;
+
+        // AnimatorãŒIdleã‹ã‚‰é¸æŠã—ãŸãƒ¢ãƒ¼ã‚·ãƒ§ãƒ³ã¸
+        // åˆ‡ã‚Šæ›¿ã‚ã‚‹ã¾ã§å¾…ã¤ã€‚
+        while (animator != null &&
+               elapsedTime < 1.0f)
+        {
+            AnimatorStateInfo stateInfo =
+                animator.GetCurrentAnimatorStateInfo(0);
+
+            // ãƒ€ãƒ³ã‚¹ã®å ´åˆã¯ã€åˆ¥ã®ã‚¹ãƒ†ãƒ¼ãƒˆã¸ã®é·ç§»ã‚’é–‹å§‹æˆåŠŸã¨èª¤èªã—ãªã„ã€‚
+            bool isExpectedAction = isDanceAction
+                ? stateInfo.fullPathHash == expectedDanceHash
+                : stateInfo.fullPathHash != idleStateHash;
+
+            if (!animator.IsInTransition(0) && isExpectedAction)
+            {
+                actionStarted =
+                    true;
+
+                actionStateHash =
+                    stateInfo.fullPathHash;
+
+                break;
+            }
+
+            elapsedTime +=
+                Time.deltaTime;
+
+            yield return null;
+        }
+
+        elapsedTime =
+            0.0f;
+
+        bool actionCompleted = false;
+        if (actionStarted)
+        {
+            // é¸æŠã—ãŸãƒ¢ãƒ¼ã‚·ãƒ§ãƒ³ãŒ1å‘¨çµ‚ã‚ã‚‹ã¾ã§å¾…ã¤ã€‚
+            while (animator != null &&
+                   elapsedTime < actionTimeLimit)
+            {
+                AnimatorStateInfo stateInfo =
+                    animator.GetCurrentAnimatorStateInfo(0);
+
+                bool animationFinished =
+                    !animator.IsInTransition(0) &&
+                    stateInfo.fullPathHash == actionStateHash &&
+                    stateInfo.normalizedTime >= 1.0f;
+
+                if (animationFinished)
+                {
+                    actionCompleted = true;
+                    break;
+                }
+
+                elapsedTime +=
+                    Time.deltaTime;
+
+                yield return null;
+            }
+        }
+        else
+        {
+            // é·ç§»è¨­å®šã«å•é¡ŒãŒã‚ã£ã¦ã‚‚æ°¸ä¹…åœæ­¢ã—ãªã„ãŸã‚ã®äºˆå‚™å¾…æ©Ÿã€‚
+            yield return new WaitForSeconds(
+                Mathf.Max(0.5f, minWaitTime)
+            );
+        }
+
+        if (IsCaught)
+        {
+            yield break;
+        }
+
+        if (isDanceAction && !actionCompleted)
+        {
+            Debug.LogWarning(
+                $"{name}: ãƒ€ãƒ³ã‚¹ã‚’æœ€å¾Œã¾ã§å†ç”Ÿã§ãã¾ã›ã‚“ã§ã—ãŸã€‚" +
+                "Danceã®Motionãƒ»é·ç§»æ¡ä»¶ãƒ»Max Dance Timeã‚’ç¢ºèªã—ã¦ãã ã•ã„ã€‚", this);
+        }
+
+        // Pickã‚„Danceã®å§¿å‹¢ã®ã¾ã¾ç§»å‹•ã—ãªã„ã‚ˆã†ã«ã€
+        // å…ˆã«Animatorã‚’Walkã¸åˆ‡ã‚Šæ›¿ãˆã‚‹ã€‚
+        SetAnimation(
+            CustomerAnimationState.Walk
+        );
+
+        if (animator != null)
+        {
+            animator.SetFloat(
+                "Speed",
+                1.0f
+            );
+
+            animator.CrossFade(
+                "Base Layer.Walk",
+                0.1f,
+                0
+            );
+
+            float walkTransitionTimer =
+                0.0f;
+
+            // AnimatorãŒå®Ÿéš›ã«Walkã¸å…¥ã‚‹ã¾ã§ã€
+            // NavMeshAgentã¯åœæ­¢ã—ãŸã¾ã¾å¾…ã¤ã€‚
+            while (walkTransitionTimer < 1.0f)
+            {
+                AnimatorStateInfo stateInfo =
+                    animator.GetCurrentAnimatorStateInfo(0);
+
+                if (!animator.IsInTransition(0) &&
+                    stateInfo.IsName("Base Layer.Walk"))
+                {
+                    break;
+                }
+
+                walkTransitionTimer +=
+                    Time.deltaTime;
+
+                yield return null;
+            }
+        }
+
+        isWaiting =
+            false;
+
+        MoveAfterWaiting();
+    }
+
+
+    // ========================================
+    // é€šå¸¸è¡Œå‹•
     // ========================================
 
     private void StartNormalAction()
@@ -791,14 +1229,14 @@ public class Customer : MonoBehaviour
 
 
         //Debug.Log(
-        //    $"{gameObject.name}F" +
-        //    "’Êís“® ¨ ¤•i‚ğŒ©‚é"
+        //    "{gameObject.name}ï¼š" +
+        //    "é€šå¸¸è¡Œå‹•ï¼šå•†å“ã‚’å–ã‚‹"
         //);
     }
 
 
     // ========================================
-    // •sRs“®
+    // ä¸å¯©è¡Œå‹•
     // ========================================
 
     private void StartSuspiciousAction()
@@ -813,7 +1251,7 @@ public class Customer : MonoBehaviour
         switch (randomAction)
         {
             // ========================================
-            // ‚µ‚á‚ª‚ñ‚Å‹™‚é
+            // ã—ã‚ƒãŒã‚“ã§å•†å“ã‚’å–ã‚‹
             // ========================================
 
             case 0:
@@ -835,15 +1273,15 @@ public class Customer : MonoBehaviour
 
 
                 //Debug.Log(
-                //    $"{gameObject.name}F" +
-                //    "•sRs“® ¨ ‚µ‚á‚ª‚ñ‚Å‹™‚é"
+                //    "{gameObject.name}ï¼š" +
+                //    "ä¸å¯©è¡Œå‹•ï¼šã—ã‚ƒãŒã‚“ã§å•†å“ã‚’å–ã‚‹"
                 //);
 
                 break;
 
 
             // ========================================
-            // ƒLƒ‡ƒƒLƒ‡ƒ
+            // å‘¨å›²ã‚’è¦‹å›ã™
             // ========================================
 
             case 1:
@@ -858,15 +1296,15 @@ public class Customer : MonoBehaviour
 
 
                 //Debug.Log(
-                //    $"{gameObject.name}F" +
-                //    "•sRs“® ¨ ƒLƒ‡ƒƒLƒ‡ƒ"
+                //    "{gameObject.name}ï¼š" +
+                //    "ä¸å¯©è¡Œå‹•ï¼šå‘¨å›²ã‚’è¦‹å›ã™"
                 //);
 
                 break;
 
 
             // ========================================
-            // ‘•à‚«
+            // æ—©æ­©ã
             // ========================================
 
             case 2:
@@ -877,8 +1315,8 @@ public class Customer : MonoBehaviour
 
 
                 //Debug.Log(
-                //    $"{gameObject.name}F" +
-                //    "•sRs“® ¨ ‘•à‚«"
+                //    "{gameObject.name}ï¼š" +
+                //    "ä¸å¯©è¡Œå‹•ï¼šæ—©æ­©ã"
                 //);
 
                 break;
@@ -887,7 +1325,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // ¤•iæ“¾’†
+    // å•†å“ã‚’å–ã‚‹å‹•ä½œä¸­
     // ========================================
 
     private void Wait()
@@ -912,7 +1350,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // ƒLƒ‡ƒƒLƒ‡ƒ
+    // å‘¨å›²ã‚’è¦‹å›ã™
     // ========================================
 
     private IEnumerator LookAroundBeforeMove()
@@ -949,7 +1387,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // •sR‚È‘•à‚«
+    // ä¸å¯©ãªæ—©æ­©ã
     // ========================================
 
     private IEnumerator SuspiciousFastWalk()
@@ -970,7 +1408,7 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // Ÿ‚ÌêŠ‚ğİ’è
+        // æ¬¡ã®è¡Œãå…ˆã‚’è¨­å®š
         // ========================================
 
         if (isThief)
@@ -1001,11 +1439,11 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // s“®I—¹Œã
+    // è¡Œå‹•çµ‚äº†å¾Œ
     // ========================================
 
     // ========================================
-    // s“®I—¹Œã
+    // è¡Œå‹•çµ‚äº†å¾Œ
     // ========================================
 
     private void MoveAfterWaiting()
@@ -1019,12 +1457,20 @@ public class Customer : MonoBehaviour
         isLookingAround = false;
 
         SetAnimation(
-            CustomerAnimationState.Idle
+            CustomerAnimationState.Walk
         );
+
+        if (animator != null)
+        {
+            animator.SetFloat(
+                "Speed",
+                1.0f
+            );
+        }
 
 
         // ========================================
-        // “D–_
+        // æ³¥æ£’
         // ========================================
 
         if (isThief)
@@ -1038,9 +1484,9 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // ’I‚ª‘½‚¢ƒR[ƒi[‚Ìê‡
+        // å¤§ããªã‚³ãƒ¼ãƒŠãƒ¼ã®å ´åˆ
         //
-        // ‚¨‰Ùq / ˆù—¿
+        // ãŠè“å­ãƒ»é£²æ–™
         // ========================================
 
         bool isLargeCorner =
@@ -1051,8 +1497,8 @@ public class Customer : MonoBehaviour
         if (isLargeCorner)
         {
             // ========================================
-            // ˆê’èŠm—¦‚Å
-            // “¯‚¶ƒR[ƒi[‚Ì•Ê’I‚ğŒ©‚é
+            // ä¸€å®šã®ç¢ºç‡ã§
+            // åŒã˜ã‚³ãƒ¼ãƒŠãƒ¼ã®åˆ¥ã®å ´æ‰€ã«ç§»å‹•
             // ========================================
 
             if (Random.value <
@@ -1071,7 +1517,7 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // •Ê‚ÌƒR[ƒi[‚ÖˆÚ“®
+        // åˆ¥ã®ã‚³ãƒ¼ãƒŠãƒ¼ã¸ç§»å‹•
         // ========================================
 
         MoveToRandomCorner();
@@ -1081,7 +1527,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // ƒQ[ƒ€ŠJn‚Ì‰Šú”z’u
+    // ã‚²ãƒ¼ãƒ é–‹å§‹æ™‚ã®åˆæœŸé…ç½®
     // ========================================
 
     private void PlaceAtRandomCorner()
@@ -1090,8 +1536,8 @@ public class Customer : MonoBehaviour
             corners.Length == 0)
         {
             Debug.LogWarning(
-                $"{gameObject.name}F" +
-                "ƒR[ƒi[‚ªİ’è‚³‚ê‚Ä‚¢‚Ü‚¹‚ñ"
+                $"{gameObject.name}ï¼š" +
+                "ã‚³ãƒ¼ãƒŠãƒ¼ãŒè¨­å®šã•ã‚Œã¦ã„ã¾ã›ã‚“"
             );
 
             return;
@@ -1198,15 +1644,15 @@ public class Customer : MonoBehaviour
 
 
         Debug.LogError(
-            $"{gameObject.name}F" +
-            "‚·‚×‚Ä‚ÌƒR[ƒi[‚Å”z’u‚É¸”s‚µ‚Ü‚µ‚½"
+            $"{gameObject.name}ï¼š" +
+            "ã™ã¹ã¦ã®ã‚³ãƒ¼ãƒŠãƒ¼ã§é…ç½®ã«å¤±æ•—ã—ã¾ã—ãŸ"
         );
     }
 
 
     // ========================================
-    // ˆê”Ê‹q
-    // •ÊƒR[ƒi[‚Ö
+    // ä¸€èˆ¬å®¢
+    // åˆ¥ã®ã‚³ãƒ¼ãƒŠãƒ¼ã¸
     // ========================================
 
     private void MoveToRandomCorner()
@@ -1240,7 +1686,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // Œ»İ‚Æ‚Íˆá‚¤ƒR[ƒi[
+    // ç¾åœ¨ã¨ã¯ç•°ãªã‚‹ã‚³ãƒ¼ãƒŠãƒ¼
     // ========================================
 
     private Transform GetRandomDifferentCorner()
@@ -1317,14 +1763,19 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // w’èƒR[ƒi[‚ÖˆÚ“®
+    // æŒ‡å®šã‚³ãƒ¼ãƒŠãƒ¼ã¸ç§»å‹•
     // ========================================
 
     private void SetDestinationAroundCorner(
         Transform corner,
         float radius)
     {
-        
+
+        ReleaseActionPointReservation();
+
+        hasMoveDestination =
+            false;
+
         if (corner == null ||
             agent == null)
         {
@@ -1335,14 +1786,14 @@ public class Customer : MonoBehaviour
         if (!agent.isOnNavMesh)
         {
             Debug.LogWarning(
-                $"{gameObject.name} ‚ªNavMeshã‚É‚¢‚Ü‚¹‚ñ"
+                $"{gameObject.name} ã¯NavMeshä¸Šã«ã„ã¾ã›ã‚“"
             );
 
             return;
         }
 
         // ========================================
-        // ActionPoint‚ğ—Dæ
+        // ActionPointã‚’å„ªå…ˆ
         // ========================================
 
         Transform actionPoint =
@@ -1352,7 +1803,7 @@ public class Customer : MonoBehaviour
 
         if (actionPoint != null)
         {
-           
+
 
 
             NavMeshHit actionHit;
@@ -1364,7 +1815,7 @@ public class Customer : MonoBehaviour
                 3.0f,
                 NavMesh.AllAreas))
             {
-                
+
 
 
                 NavMeshPath actionPath =
@@ -1378,19 +1829,31 @@ public class Customer : MonoBehaviour
                     if (actionPath.status ==
                         NavMeshPathStatus.PathComplete)
                     {
-                        
+
 
 
                         agent.SetDestination(
                             actionHit.position
                         );
 
+                        moveDestination =
+                            actionHit.position;
+
+                        hasMoveDestination =
+                            true;
+
+                        stuckTimer =
+                            0.0f;
+
+                        lastMoveCheckPosition =
+                            transform.position;
+
                         return;
                     }
                     else
                     {
                         Debug.LogWarning(
-                            $"{actionPoint.name} ‚Ü‚Å‚ÌŒo˜H‚ª•sŠ®‘S‚Å‚·"
+                            $"{actionPoint.name} ã¾ã§ã®çµŒè·¯ãŒä¸å®Œå…¨ã§ã™"
                         );
                     }
                 }
@@ -1398,20 +1861,24 @@ public class Customer : MonoBehaviour
             else
             {
                 Debug.LogWarning(
-                    $"{actionPoint.name} ‚Ì‹ß‚­‚ÉNavMesh‚ª‚ ‚è‚Ü‚¹‚ñ"
+                    $"{actionPoint.name} ã®è¿‘ãã«NavMeshãŒã‚ã‚Šã¾ã›ã‚“"
                 );
             }
         }
+
+        // ActionPointã¾ã§ã®çµŒè·¯ãŒä½œã‚Œãªã‹ã£ãŸå ´åˆã¯äºˆç´„ã‚’è§£æ”¾ã—ã€
+        // ã‚³ãƒ¼ãƒŠãƒ¼å‘¨è¾ºã®ãƒ©ãƒ³ãƒ€ãƒ åœ°ç‚¹ã‚’æ¢ã™ã€‚
+        ReleaseActionPointReservation();
         //else
         //{
         //    //Debug.LogWarning(
-        //    //    $"{corner.name} ‚ÉActionPoint‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ"
+        //    "{corner.name} ã«ActionPointãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“"
         //    //);
         //}
 
 
         // ========================================
-        // ActionPoint‚ª‚È‚¢ê‡‚Í]—ˆ•û®
+        // ActionPointã«è¡Œã‘ãªã„å ´åˆã¯å‘¨è¾ºã¸ç§»å‹•
         // ========================================
 
         for (int i = 0;
@@ -1460,6 +1927,18 @@ public class Customer : MonoBehaviour
                         hit.position
                     );
 
+                    moveDestination =
+                        hit.position;
+
+                    hasMoveDestination =
+                        true;
+
+                    stuckTimer =
+                        0.0f;
+
+                    lastMoveCheckPosition =
+                        transform.position;
+
                     return;
                 }
             }
@@ -1467,29 +1946,33 @@ public class Customer : MonoBehaviour
 
 
         Debug.LogWarning(
-            $"{gameObject.name}F" +
-            $"{corner.name}ü•Ó‚ÉˆÚ“®æ‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ‚Å‚µ‚½"
+            $"{gameObject.name}ï¼š" +
+            $"{corner.name}å‘¨è¾ºã«ç§»å‹•å…ˆãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“ã§ã—ãŸ"
         );
     }
 
 
     // ========================================
-    // ActionPointæ“¾
+    // ActionPointå–å¾—
     // ========================================
 
     // ========================================
-    // ƒR[ƒi[“à‚Ì’â~ƒ|ƒCƒ“ƒg‚ğæ“¾
-    // ‘O‰ñ‚Æˆá‚¤ActionPoint‚ğ—Dæ‚·‚é
+    // ã‚³ãƒ¼ãƒŠãƒ¼å†…ã®ç§»å‹•å…ˆã‚’å–å¾—
+    // å‰å›ã¨ç•°ãªã‚‹ActionPointã‚’å„ªå…ˆ
     // ========================================
 
     private Transform GetRandomActionPoint(
         Transform corner)
     {
-       
+
         if (corner == null)
         {
             return null;
         }
+
+        reservedActionPoints.RemoveWhere(
+            point => point == null
+        );
 
         Transform[] children =
             corner.GetComponentsInChildren<Transform>();
@@ -1509,18 +1992,24 @@ public class Customer : MonoBehaviour
                 continue;
             }
 
-            // ActionPoint‚ª•¡”‚ ‚éê‡‚Í
-            // ‘O‰ñ‚Æ“¯‚¶êŠ‚ğœŠO
+            // ActionPointãŒè¨­å®šã•ã‚Œã¦ã„ã‚‹å ´åˆã¯
+            // å‰å›ã¨åŒã˜å ´æ‰€ã‚’é™¤å¤–
             if (child == currentActionPoint)
             {
                 continue;
             }
-          
+
+            // ã»ã‹ã®ãŠå®¢ã•ã‚“ãŒä½¿ç”¨ä¸­ã®å ´æ‰€ã¯é¸ã°ãªã„ã€‚
+            if (reservedActionPoints.Contains(child))
+            {
+                continue;
+            }
+
             actionPoints.Add(child);
         }
 
-        // ‘O‰ñ‚Æˆá‚¤êŠ‚ª‚È‚©‚Á‚½ê‡
-        // “¯‚¶êŠ‚Å‚à‚¢‚¢‚Ì‚ÅÄæ“¾
+        // å‰å›ã¨ç•°ãªã‚‹å ´æ‰€ãŒãªã„å ´åˆã¯
+        // åŒã˜å ´æ‰€ã‚‚å€™è£œã«ã—ã¦å†å–å¾—
         if (actionPoints.Count == 0)
         {
             foreach (Transform child in children)
@@ -1530,7 +2019,8 @@ public class Customer : MonoBehaviour
                     continue;
                 }
 
-                if (child.name.Contains("ActionPoint"))
+                if (child.name.Contains("ActionPoint") &&
+                    !reservedActionPoints.Contains(child))
                 {
                     actionPoints.Add(child);
                 }
@@ -1551,13 +2041,54 @@ public class Customer : MonoBehaviour
         currentActionPoint =
             actionPoints[randomIndex];
 
+        reservedActionPoint =
+            currentActionPoint;
+
+        reservedActionPoints.Add(
+            reservedActionPoint
+        );
+
         return currentActionPoint;
     }
 
 
     // ========================================
-    // “D–_
-    // Œ»İƒR[ƒi[“à
+    // ä½¿ç”¨ä¸­ã®ActionPointäºˆç´„ã‚’è§£æ”¾
+    // ========================================
+
+    private void ReleaseActionPointReservation()
+    {
+        if (reservedActionPoint == null)
+        {
+            return;
+        }
+
+        reservedActionPoints.Remove(
+            reservedActionPoint
+        );
+
+        reservedActionPoint =
+            null;
+    }
+
+
+    private void OnDisable()
+    {
+        ReleaseActionPointReservation();
+        if (isSurprised || currentAnimationState == CustomerAnimationState.Dance)
+        {
+            StopAllCoroutines();
+            isSurprised = false;
+            isWaiting = false;
+            isLookingAround = false;
+            SetAnimation(CustomerAnimationState.Walk);
+        }
+    }
+
+
+    // ========================================
+    // æ³¥æ£’
+    // ç¾åœ¨ã®ã‚³ãƒ¼ãƒŠãƒ¼å‘¨è¾ºã¸ç§»å‹•
     // ========================================
 
     private void SetDestinationAroundCurrentCorner()
@@ -1582,39 +2113,121 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // Œx”õˆõ‚Æ‚Ì‹——£
+    // è­¦å‚™å“¡ã¨ã®è·é›¢
     // ========================================
 
     private void CheckPoliceDistance()
     {
-        if (police == null)
+        if (!isThief || IsCaught || hasEscaped || isSurprised || police == null)
         {
             return;
         }
 
+        // ä»Šã®ã‚³ãƒ¼ãƒ‰ã§ã¯ç‹¬ç«‹ã—ãŸçŠ¯ç½ªãƒ•ãƒ©ã‚°ãŒãªã„ãŸã‚ã€
+        // æ³¥æ£’ãŒå•†å“ã‚’å–ã‚‹2ç¨®é¡ã®è¡Œå‹•ã‚’çŠ¯ç½ªè¡Œç‚ºã¨ã—ã¦åˆ¤å®šã™ã‚‹ã€‚
+        bool isCommittingCrime =
+     (isWaiting || isLookingAround) &&
+     (currentAnimationState == CustomerAnimationState.TakeItem ||
+      currentAnimationState == CustomerAnimationState.CrouchPick ||
+      currentAnimationState == CustomerAnimationState.LookAround);
 
-        float distance =
-            Vector3.Distance(
-                transform.position,
-                police.position
-            );
-
-
-        if (distance <=
-            escapeDistance)
+        if (!isCommittingCrime)
         {
-            EscapeFromPolice();
+            return;
         }
+
+        Vector3 offset = police.position - transform.position;
+        offset.y = 0f;
+        float distance = Mathf.Max(0f, escapeDistance);
+        if (offset.sqrMagnitude > distance * distance)
+        {
+            return;
+        }
+
+        // å•†å“ã‚’å–ã‚‹ã‚³ãƒ«ãƒ¼ãƒãƒ³ãŒWalkã¸æˆ»ã—ã¦ã—ã¾ã†ã®ã‚’é˜²ãã€‚
+        StopAllCoroutines();
+        isSurprised = true;
+        isWaiting = false;
+        isLookingAround = false;
+        isSuspiciousFastWalking = false;
+        hasMoveDestination = false;
+        StopAgent();
+        if (agent != null && agent.isOnNavMesh)
+        {
+            agent.ResetPath();
+        }
+        ReleaseActionPointReservation();
+        StartCoroutine(SurpriseThenEscape());
+    }
+
+    private IEnumerator SurpriseThenEscape()
+    {
+        SetAnimation(CustomerAnimationState.Surprised);
+
+        bool animationFinished = false;
+        int stateHash = Animator.StringToHash(surprisedStateName);
+        if (animator != null && animator.isActiveAndEnabled &&
+            animator.runtimeAnimatorController != null && animator.HasState(0, stateHash))
+        {
+            animator.SetFloat("Speed", 0f);
+            animator.CrossFadeInFixedTime(stateHash, 0.1f, 0, 0f);
+
+            float elapsed = 0f;
+            bool entered = false;
+            while (!IsCaught && elapsed < Mathf.Max(1f, maxSurprisedTime))
+            {
+                // ãƒ¯ãƒ¼ãƒ‰è¡¨ã®è¡¨ç¤ºä¸­ã¯å®Œäº†åˆ¤å®šã‚‚ä¿ç•™ã™ã‚‹ã€‚
+                yield return null;
+                if (Time.timeScale <= 0f)
+                {
+                    continue;
+                }
+                if (animator == null || !animator.isActiveAndEnabled)
+                {
+                    break;
+                }
+                elapsed += Time.deltaTime;
+                AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
+                if (!animator.IsInTransition(0) && info.fullPathHash == stateHash)
+                {
+                    entered = true;
+                    if (info.normalizedTime >= 1f)
+                    {
+                        animationFinished = true;
+                        break;
+                    }
+                }
+                else if (entered || elapsed >= 1f)
+                {
+                    // å…¥ã£ãŸå¾Œã®å‰²ã‚Šè¾¼ã¿ã€ã¾ãŸã¯ã‚¹ãƒ†ãƒ¼ãƒˆã¸å…¥ã‚Œãªã„è¨­å®šã‚’æ¤œå‡ºã€‚
+                    break;
+                }
+            }
+        }
+
+        if (IsCaught)
+        {
+            yield break;
+        }
+        if (!animationFinished)
+        {
+            Debug.LogWarning(
+                $"{name}: ã³ã£ãã‚Šã‚’æœ€å¾Œã¾ã§å†ç”Ÿã§ãã¾ã›ã‚“ã§ã—ãŸã€‚" +
+                "Surprisedã®åå‰ãƒ»Motionãƒ»é·ç§»ãƒ»Max Surprised Timeã‚’ç¢ºèªã—ã¦ãã ã•ã„ã€‚", this);
+        }
+
+        isSurprised = false;
+        EscapeFromPolice();
     }
 
 
     // ========================================
-    // “D–_“¦‘–
+    // æ³¥æ£’ã®é€ƒèµ°
     // ========================================
 
     private void EscapeFromPolice()
     {
-        if (hasEscaped)
+        if (hasEscaped || IsCaught)
         {
             return;
         }
@@ -1646,6 +2259,13 @@ public class Customer : MonoBehaviour
 
         if (escapeCorner == null)
         {
+            // ã‚³ãƒ¼ãƒŠãƒ¼ãŒ1ã¤ã—ã‹ãªãã¦ã‚‚åœæ­¢ã—ç¶šã‘ãªã„ã€‚
+            escapeCorner = currentCorner;
+        }
+        if (escapeCorner == null)
+        {
+            Debug.LogWarning($"{name}: é€ƒèµ°å…ˆã‚³ãƒ¼ãƒŠãƒ¼ã‚’è¨­å®šã—ã¦ãã ã•ã„ã€‚", this);
+            ResumeAgent();
             return;
         }
 
@@ -1655,9 +2275,19 @@ public class Customer : MonoBehaviour
 
 
         SetAnimation(
-            CustomerAnimationState.Idle
+            CustomerAnimationState.FastWalk
         );
 
+
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", 1f);
+            int fleeHash = Animator.StringToHash("Base Layer.WalkOffender");
+            if (animator.HasState(0, fleeHash))
+            {
+                animator.CrossFadeInFixedTime(fleeHash, 0.1f, 0, 0f);
+            }
+        }
 
         SetDestinationAroundCorner(
             currentCorner,
@@ -1670,7 +2300,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // Œx”õˆõ‚©‚çÅ‚à‰“‚¢ƒR[ƒi[
+    // è­¦å‚™å“¡ã‹ã‚‰æœ€ã‚‚é ã„ã‚³ãƒ¼ãƒŠãƒ¼
     // ========================================
 
     private Transform GetFarthestCornerFromPolice()
@@ -1730,7 +2360,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // ÅŠñ‚èƒR[ƒi[
+    // æœ€ã‚‚è¿‘ã„ã‚³ãƒ¼ãƒŠãƒ¼
     // ========================================
 
     private Transform FindNearestCorner()
@@ -1776,7 +2406,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // “D–_İ’è
+    // æ³¥æ£’è¨­å®š
     // ========================================
 
     public void SetThief(
@@ -1793,20 +2423,20 @@ public class Customer : MonoBehaviour
 
 
         Debug.Log(
-            $"{gameObject.name} “D–_İ’èF{isThief}"
+            $"{gameObject.name} æ³¥æ£’è¨­å®šï¼š{isThief}"
         );
     }
 
 
     // ========================================
-    // “Á’¥ˆê’v
+    // éŸ³å£°å‘½ä»¤ã¨ã®ç‰¹å¾´ç…§åˆ
     // ========================================
 
     public bool Matches(
      VoiceCommand command)
     {
         // ========================================
-        // •‚ÌF
+        // æœã®è‰²
         // ========================================
 
         if (command.clothesColor !=
@@ -1819,18 +2449,18 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // –Xq
+        // å¸½å­
         // ========================================
 
         if (command.requiresHat)
         {
-            // –Xq‚ğ‚©‚Ô‚Á‚Ä‚¢‚È‚¢
+            // å¸½å­ã‚’ã‹ã¶ã£ã¦ã„ãªã„
             if (!wearsHat)
             {
                 return false;
             }
 
-            // –Xq‚ÌF‚Ü‚Åw’è‚³‚ê‚Ä‚¢‚é
+            // å¸½å­ã®è‰²ã¾ã§æŒ‡å®šã•ã‚Œã¦ã„ã‚‹
             if (command.hatColor !=
                     CustomerColor.None &&
                 hatColor !=
@@ -1842,7 +2472,7 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // ƒƒKƒl
+        // çœ¼é¡
         // ========================================
 
         if (command.requiresGlasses &&
@@ -1853,7 +2483,7 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // ƒoƒbƒO
+        // ãƒãƒƒã‚°
         // ========================================
 
         if (command.requiresBag &&
@@ -1868,7 +2498,7 @@ public class Customer : MonoBehaviour
 
 
     // ========================================
-    // •ßŠl
+    // æ•ç²
     // ========================================
 
     public void Catch()
@@ -1880,13 +2510,16 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // “D–_
+        // æ³¥æ£’
         // ========================================
 
         if (IsThief)
         {
             IsCaught =
                 true;
+
+            ReleaseActionPointReservation();
+            isSurprised = false;
 
 
             isWaiting =
@@ -1911,7 +2544,7 @@ public class Customer : MonoBehaviour
 
 
             Debug.Log(
-                $"{gameObject.name} ‚Í“D–_‚Å‚µ‚½IŠm•Û¬Œ÷I"
+                $"{gameObject.name} ã¯æ³¥æ£’ã§ã—ãŸï¼ç¢ºä¿æˆåŠŸï¼"
             );
 
 
@@ -1928,11 +2561,11 @@ public class Customer : MonoBehaviour
 
 
         // ========================================
-        // ˆê”Ê‹q
+        // ä¸€èˆ¬å®¢
         // ========================================
 
         Debug.Log(
-            $"{gameObject.name} ‚Íˆê”Ê‹q‚Å‚·IŒë”F‘ß•ßI"
+            $"{gameObject.name} ã¯ä¸€èˆ¬å®¢ã§ã™ï¼èª¤èªé€®æ•ï¼"
         );
 
 
@@ -1990,4 +2623,3 @@ public class Customer : MonoBehaviour
         return CornerType.None;
     }
 }
-

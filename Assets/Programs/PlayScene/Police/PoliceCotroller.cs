@@ -9,7 +9,6 @@ public class PoliceController : MonoBehaviour
 {
     [SerializeField] private VoiceRecognizer voiceRecognizer;
     [SerializeField] private NavMeshAgent agent;
-    [SerializeField] private CaptureConfirmUI confirmUI;
 
     [Header("各コーナーの移動先")]
     [SerializeField] private Transform fishCorner;
@@ -24,7 +23,7 @@ public class PoliceController : MonoBehaviour
     [SerializeField] private float catchDistance = 4.0f;
 
 
-    [Header("泥棒捕獲用警備員")]
+    [Header("泥棒連行用警備員のひな型")]
     [SerializeField]
     private ArrestPoliceController arrestPolice;
 
@@ -32,8 +31,20 @@ public class PoliceController : MonoBehaviour
     [SerializeField]
     private GameObject idlePolice;
 
+    [Header("捕獲結果UI")]
     [SerializeField]
+    
+  
     private GameObject walkPolice;
+    [Header("捕獲対象マーカー")]
+    [SerializeField]
+    private Transform targetMarker;
+
+    [SerializeField]
+    private float markerHeight = 2.0f;
+
+    [SerializeField]
+    private Camera markerCamera;
     // 移動後に使う命令
     private VoiceCommand pendingCommand;
     // 現在警備員がいるコーナー
@@ -41,12 +52,6 @@ public class PoliceController : MonoBehaviour
         CornerType.None;
     // コーナーへ移動中かどうか
     private bool isMovingToCorner;
-
-    // 確認中のお客さん
-    private Customer confirmCustomer;
-
-    // 「はい」「いいえ」の返事を待っているか
-    private bool isWaitingForConfirmation;
 
     [SerializeField]
     private PlaySceneManager playSceneManager;
@@ -57,9 +62,6 @@ public class PoliceController : MonoBehaviour
         if (voiceRecognizer != null)
         {
             voiceRecognizer.OnCommandRecognized += ExecuteCommand;
-
-            // 「はい」「いいえ」の認識結果を受け取る
-            voiceRecognizer.OnConfirmationRecognized += ConfirmCapture;
         }
         else
         {
@@ -88,16 +90,19 @@ public class PoliceController : MonoBehaviour
             agent.isStopped = true;
             agent.ResetPath();
 
+            VoiceCommand arrivedCommand = pendingCommand;
+            pendingCommand = null;
+
             ShowIdle();
 
             // ========================================
             // 警備員の現在コーナーを記録
             // ========================================
-            if (pendingCommand != null &&
-                pendingCommand.corner != CornerType.None)
+            if (arrivedCommand != null &&
+                arrivedCommand.corner != CornerType.None)
             {
                 currentCorner =
-                    pendingCommand.corner;
+                    arrivedCommand.corner;
             }
 
             Debug.Log(
@@ -105,13 +110,13 @@ public class PoliceController : MonoBehaviour
                 currentCorner
             );
 
-            if (pendingCommand != null &&
-                pendingCommand.isCaptureCommand)
+            if (arrivedCommand != null &&
+                arrivedCommand.isCaptureCommand)
             {
                 Debug.Log("お客さんを探します");
 
                 TryCatchCustomer(
-                    pendingCommand
+                    arrivedCommand
                 );
             }
         }
@@ -134,24 +139,12 @@ public class PoliceController : MonoBehaviour
             StopPolice();
             return;
         }
-        // 捕獲確認中は新しい通常命令を受け付けない
-        if (isWaitingForConfirmation)
-        {
-            Debug.Log(
-                "現在捕獲確認中です。「はい」か「いいえ」と話してください"
-            );
-
-            return;
-        }
-
         if (!command.isCaptureCommand)
         {
             Debug.Log(
                 "「捕まえろ」「確保」などの捕獲命令はなし"
             );
         }
-
-        pendingCommand = command;
 
         // コーナーが指定されている場合
         if (command.corner != CornerType.None)
@@ -168,7 +161,7 @@ public class PoliceController : MonoBehaviour
                 return;
             }
 
-            MoveTo(destination);
+            MoveTo(destination, command);
 
             return;
         }
@@ -272,7 +265,7 @@ public class PoliceController : MonoBehaviour
     /// <summary>
     /// 指定された場所へ警備員を移動させる
     /// </summary>
-    private void MoveTo(Transform destination)
+    private void MoveTo(Transform destination, VoiceCommand command)
     {
         if (agent == null ||
             !agent.isOnNavMesh)
@@ -283,15 +276,18 @@ public class PoliceController : MonoBehaviour
 
             return;
         }
-        ShowWalk();
+        if (!agent.SetDestination(destination.position))
+        {
+            Debug.LogWarning(destination.name + "への移動先を設定できませんでした");
+            return;
+        }
+
+        pendingCommand = command;
+        isMovingToCorner = true;
 
         // StopPoliceで停止していた場合に再開
         agent.isStopped = false;
-
-        agent.SetDestination(
-            destination.position
-        );
-        isMovingToCorner = true;
+        ShowWalk();
 
         Debug.Log(
             destination.name +
@@ -300,197 +296,21 @@ public class PoliceController : MonoBehaviour
     }
 
     /// <summary>
-    /// 警備員の近くにいるお客さんから
-    /// 条件に合う一番近い人を探す
+    /// 捕獲範囲内から、条件に合う一番近いお客さんを捕まえる
     /// </summary>
-    private void TryCatchCustomer(
-        VoiceCommand command)
+    private void TryCatchCustomer(VoiceCommand command)
     {
-        Collider[] hitColliders =
-            Physics.OverlapSphere(
-                transform.position,
-                catchDistance
-            );
-
-        Customer nearestCustomer =
-            null;
-
-        float nearestDistance =
-            float.MaxValue;
-
-        HashSet<Customer> checkedCustomers =
-            new HashSet<Customer>();
-
-
-        foreach (Collider hitCollider
-                 in hitColliders)
-        {
-            Customer customer =
-                hitCollider.GetComponentInParent<Customer>();
-
-            if (customer == null)
-            {
-                continue;
-            }
-
-            if (customer.IsCaught)
-            {
-                continue;
-            }
-
-            if (checkedCustomers.Contains(customer))
-            {
-                continue;
-            }
-
-            checkedCustomers.Add(
-                customer
-            );
-
-
-            // ========================================
-            // 特徴が一致するか
-            // ========================================
-
-            if (!customer.Matches(command))
-            {
-                continue;
-            }
-
-
-            float distance =
-                Vector3.Distance(
-                    transform.position,
-                    customer.transform.position
-                );
-
-
-            // ========================================
-            // 一番近い客を保存
-            // ========================================
-
-            if (distance < nearestDistance)
-            {
-                nearestDistance =
-                    distance;
-
-                nearestCustomer =
-                    customer;
-            }
-        }
-
-
-        // ========================================
-        // 該当者なし
-        // ========================================
+        Customer nearestCustomer = FindNearestCustomer(command);
 
         if (nearestCustomer == null)
         {
-            if (command.HasNoFeature())
-            {
-                Debug.Log(
-                    "近くに捕まえられるお客さんがいません"
-                );
-            }
-            else
-            {
-                Debug.Log(
-                    "近くに指定された特徴のお客さんがいません"
-                );
-            }
-
+            ShowCaptureFailure(command.HasNoFeature()
+                ? "警備員の近くに確保できる人がいません"
+                : "警備員の近くに指定された特徴の人がいません");
             return;
         }
 
-
-        // ========================================
-        // 確認UI
-        // ========================================
-
-        if (confirmUI == null)
-        {
-            Debug.LogError(
-                "CaptureConfirmUIが設定されていません"
-            );
-
-            return;
-        }
-
-
-        confirmCustomer =
-            nearestCustomer;
-
-        isWaitingForConfirmation =
-            true;
-
-
-        confirmUI.Show(
-            confirmCustomer
-        );
-
-
-        Debug.Log(
-            confirmCustomer.name +
-            "を捕獲候補にしました"
-        );
-    }
-
-    /// <summary>
-    /// 「はい」「いいえ」の音声認識結果を受け取る
-    /// </summary>
-    private void ConfirmCapture(
-        bool isYes)
-    {
-        // 確認待ち状態ではない場合
-        if (!isWaitingForConfirmation)
-        {
-            return;
-        }
-
-        // お客さんが存在しない場合
-        if (confirmCustomer == null)
-        {
-            Debug.LogWarning(
-                "確認対象のお客さんが存在しません"
-            );
-
-            isWaitingForConfirmation =
-                false;
-
-            confirmUI?.Hide();
-
-            return;
-        }
-
-        if (isYes)
-        {
-            Debug.Log(
-                "捕獲を決定しました"
-            );
-
-            CatchCustomer(
-                confirmCustomer
-            );
-        }
-        else
-        {
-            Debug.Log(
-                confirmCustomer.name +
-                "の捕獲をキャンセルしました"
-            );
-        }
-
-        // 確認画面を閉じる
-        if (confirmUI != null)
-        {
-            confirmUI.Hide();
-        }
-
-        // 確認状態を解除
-        confirmCustomer = null;
-
-        isWaitingForConfirmation =
-            false;
+        CatchCustomer(nearestCustomer);
     }
 
     /// <summary>
@@ -503,20 +323,51 @@ public class PoliceController : MonoBehaviour
             return;
         }
 
-        if (customer.IsThief)
+        if (customer.IsThief && !TryDispatchArrestPolice(customer))
         {
-            customer.Catch();
-
-            arrestPolice.StartArrest(
-                customer
-            );
+            ShowCaptureFailure("連行用の警備員が向かえませんでした");
+            return;
         }
-        else
+
+        Debug.Log(customer.name + "を捕獲します");
+       
+
+        customer.Catch();
+    }
+
+    private void ShowCaptureFailure(string message)
+    {
+        Debug.Log(message, this);
+        if (voiceRecognizer != null)
         {
-            customer.Catch();
+            voiceRecognizer.ShowCommandFeedback(message);
         }
     }
-    
+
+    private bool TryDispatchArrestPolice(Customer customer)
+    {
+        if (arrestPolice == null)
+        {
+            Debug.LogWarning("連行用警備員のひな型を設定してください", this);
+            return false;
+        }
+
+        Transform spawn = arrestPolice.transform;
+        ArrestPoliceController escort = Instantiate(
+            arrestPolice,
+            spawn.position,
+            spawn.rotation
+        );
+
+        if (escort.TryStartArrest(customer, playSceneManager))
+        {
+            return true;
+        }
+
+        Destroy(escort.gameObject);
+        return false;
+    }
+
     private void OnDestroy()
     {
         if (voiceRecognizer != null)
@@ -524,8 +375,6 @@ public class PoliceController : MonoBehaviour
             voiceRecognizer.OnCommandRecognized
                 -= ExecuteCommand;
 
-            voiceRecognizer.OnConfirmationRecognized
-                -= ConfirmCapture;
         }
     }
 
@@ -538,5 +387,116 @@ public class PoliceController : MonoBehaviour
             transform.position,
             catchDistance
         );
+    }
+    /// <summary>
+    /// 捕獲範囲内にいる、一番近いお客さんを取得する。
+    /// 命令が指定されていれば、特徴も確認する。
+    /// </summary>
+    private Customer FindNearestCustomer(VoiceCommand command = null)
+    {
+        Collider[] hitColliders = Physics.OverlapSphere(
+            transform.position,
+            catchDistance
+        );
+
+        Customer nearestCustomer = null;
+
+        float nearestDistanceSquared = float.PositiveInfinity;
+        float catchDistanceSquared = catchDistance * catchDistance;
+
+        HashSet<Customer> checkedCustomers = new HashSet<Customer>();
+
+        foreach (Collider hitCollider in hitColliders)
+        {
+            Customer customer =
+                hitCollider.GetComponentInParent<Customer>();
+
+            if (customer == null ||
+                !customer.isActiveAndEnabled ||
+                customer.IsCaught)
+            {
+                continue;
+            }
+
+            // 同じお客さんに複数のColliderがあっても、一度だけ調べる
+            if (!checkedCustomers.Add(customer))
+            {
+                continue;
+            }
+
+            // 捕獲命令がある場合は、指定された特徴も確認する
+            if (command != null && !customer.Matches(command))
+            {
+                continue;
+            }
+
+            float distanceSquared =
+                (customer.transform.position - transform.position).sqrMagnitude;
+
+            // Colliderだけが範囲に入っている場合もあるため、
+            // お客さんの座標でも距離を確認する
+            if (distanceSquared > catchDistanceSquared)
+            {
+                continue;
+            }
+
+            if (distanceSquared < nearestDistanceSquared)
+            {
+                nearestDistanceSquared = distanceSquared;
+                nearestCustomer = customer;
+            }
+        }
+
+        return nearestCustomer;
+    }
+
+    /// <summary>
+    /// 一番近いお客さんの頭上にマーカーを表示する
+    /// </summary>
+    private void LateUpdate()
+    {
+        if (targetMarker == null)
+        {
+            return;
+        }
+
+        // ゲーム開始前は非表示
+        if (playSceneManager != null &&
+            !playSceneManager.IsGameStarted())
+        {
+            targetMarker.gameObject.SetActive(false);
+            return;
+        }
+
+        Customer target = FindNearestCustomer();
+
+        // 捕獲できるお客さんがいなければ非表示
+        if (target == null)
+        {
+            targetMarker.gameObject.SetActive(false);
+            return;
+        }
+
+        targetMarker.position =
+            target.transform.position + Vector3.up * markerHeight;
+
+        // 三角形をカメラの方向に向ける
+        Camera viewCamera =
+            markerCamera != null ? markerCamera : Camera.main;
+
+        if (viewCamera != null)
+        {
+            targetMarker.rotation = viewCamera.transform.rotation;
+        }
+
+        targetMarker.gameObject.SetActive(true);
+    }
+
+    private void OnDisable()
+    {
+        if (targetMarker != null)
+        {
+            targetMarker.gameObject.SetActive(false);
+        }
     }
 }

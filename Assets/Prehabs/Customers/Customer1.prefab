@@ -10,8 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 4829125637571551536}
   - component: {fileID: 1606684157424982597}
-  - component: {fileID: 7093942547492779254}
   - component: {fileID: 1646355385413285228}
+  - component: {fileID: -7487722104935515004}
   m_Layer: 0
   m_Name: Customer1
   m_TagString: Untagged
@@ -57,49 +57,6 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
---- !u!114 &7093942547492779254
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3096504954572421431}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 61b365b7da8ee674ca559ae2aedf84db, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Customer
-  moveRadius: 5
-  minWaitTime: 2
-  maxWaitTime: 5
-  navMeshSampleDistance: 1
-  positionSearchCount: 30
-  normalSpeed: 2
-  thiefSpeed: 3.5
-  suspiciousFastWalkSpeed: 3.2
-  suspiciousFastWalkTime: 2.5
-  stayInLargeCornerRate: 0.6
-  normalCustomerSuspiciousRate: 0.1
-  thiefSuspiciousRate: 0.3
-  fishCorner: {fileID: 0}
-  vegetableCorner: {fileID: 0}
-  snackCorner: {fileID: 0}
-  frozenFoodCorner: {fileID: 0}
-  drinkCorner: {fileID: 0}
-  preparedFoodCorner: {fileID: 0}
-  meatCorner: {fileID: 0}
-  breadCorner: {fileID: 0}
-  police: {fileID: 0}
-  escapeDistance: 8
-  thiefMoveRadius: 2
-  clothesColor: 7
-  wearsHat: 0
-  hatColor: 0
-  wearsGlasses: 0
-  hasBag: 0
-  isThief: 1
-  animator: {fileID: 0}
-  playSceneManager: {fileID: 0}
 --- !u!136 &1646355385413285228
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -123,6 +80,61 @@ CapsuleCollider:
   m_Height: 1
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &-7487722104935515004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3096504954572421431}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61b365b7da8ee674ca559ae2aedf84db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Customer
+  moveRadius: 5
+  minWaitTime: 2
+  maxWaitTime: 5
+  navMeshSampleDistance: 1
+  positionSearchCount: 30
+  normalSpeed: 2
+  thiefSpeed: 3.5
+  suspiciousFastWalkSpeed: 3.2
+  suspiciousFastWalkTime: 2.5
+  minimumAgentRadius: 0.4
+  avoidancePriorityMin: 20
+  avoidancePriorityMax: 80
+  stayInLargeCornerRate: 0.6
+  normalCustomerSuspiciousRate: 0.1
+  thiefSuspiciousRate: 0.3
+  fishCorner: {fileID: 0}
+  vegetableCorner: {fileID: 0}
+  snackCorner: {fileID: 0}
+  frozenFoodCorner: {fileID: 0}
+  drinkCorner: {fileID: 0}
+  preparedFoodCorner: {fileID: 0}
+  meatCorner: {fileID: 0}
+  breadCorner: {fileID: 0}
+  police: {fileID: 0}
+  escapeDistance: 8
+  surprisedStateName: Base Layer.Surprised
+  maxSurprisedTime: 10
+  thiefMoveRadius: 2
+  clothesColor: 0
+  wearsHat: 0
+  hatColor: 0
+  wearsGlasses: 0
+  hasBag: 0
+  isThief: 0
+  animator: {fileID: 0}
+  idleBeforeActionTime: 0.15
+  maxCornerActionTime: 10
+  danceChance: 0.1
+  danceStateName: Base Layer.Dance
+  maxDanceTime: 30
+  stuckTimeLimit: 3
+  stuckMoveThreshold: 0.03
+  playSceneManager: {fileID: 0}
 --- !u!1001 &8616555370322380676
 PrefabInstance:
   m_ObjectHideFlags: 0
